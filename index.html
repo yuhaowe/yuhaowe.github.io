@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark light">
+<title>Yuhao Wei | Computer Science, University of Sydney</title>
+<meta name="description" content="Yuhao Wei is a PhD student in Computer Science at the University of Sydney working on medical imaging, 3D computer vision and robot learning.">
+<meta name="author" content="Yuhao Wei">
+<meta name="theme-color" content="#21262c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yuhao Wei · University of Sydney">
+<meta property="og:description" content="Yuhao Wei is a PhD student in Computer Science at the University of Sydney working on medical imaging, 3D computer vision and robot learning.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%2324282c%22%2F%3E%3Cg%20stroke%3D%22%23f6d7a3%22%20fill%3D%22none%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2027%2028%2012l26%2011v28H10z%22%2F%3E%3Cpath%20d%3D%22m18%2028%208%2011%207-11M26%2039v7m10-15%204%2014%203-7%203%207%203-14%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Yuhao Wei","jobTitle":"PhD Student in Computer Science","affiliation":{"@type":"CollegeOrUniversity","name":"The University of Sydney"},"sameAs":["https://github.com/yuhaowe","https://www.linkedin.com/in/yuhao-wei/"],"knowsAbout":["Medical imaging","3D computer vision","Robot learning"]}</script>
+<style>
+:root{--fg:#f3ecdf;--sub:#c9c5bb;--hair:#e3dccc24;--panel:#22272b;--gold:#f2c486;--zenith:#181d24;--edge:#292d31;--air:#444144;--pad:clamp(18px,4.6vw,94px);color-scheme:dark}
+:root.day{--fg:#362d25;--sub:#67584d;--hair:#41281e29;--panel:#fcf8f0;--gold:#904920;--zenith:#e1d7c6;--edge:#f2ece1;--air:#fff6df;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 49% 65%,var(--air),transparent 69%),linear-gradient(var(--zenith),var(--edge));height:100vh;height:100dvh;overflow:hidden;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+[hidden]{display:none!important}button,a{font:inherit;color:inherit;padding:0;margin:0;cursor:pointer;background:none;border:none;touch-action:manipulation;text-decoration:none;transition:color .18s,background-color .18s}button:hover,a:hover,button[aria-expanded=true]{color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+header,nav,footer,.cardtop,.links,.filters,.bar{display:flex;align-items:center}
+header{justify-content:space-between;padding:max(env(safe-area-inset-top),clamp(10px,2.6vh,32px)) var(--pad) 0;position:relative;z-index:3}
+#home{font-size:clamp(22px,1.85vw,36px);font-weight:665;letter-spacing:-.052em}
+nav{gap:clamp(18px,2.48vw,52px);font-size:clamp(15px,1.18vw,21px);font-weight:500;letter-spacing:-.01em}
+nav button{min-height:42px}
+svg{width:1.28em;height:1.28em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;display:block;flex-shrink:0}
+.ico{width:2.48em;height:2.48em;display:grid;place-items:center;border-radius:50%}
+.ico:hover,.ico[aria-expanded=true]{background:var(--hair)}
+#theme{margin-inline:-.62em}
+#stage{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-4px}
+#base{position:absolute;inset:0;pointer-events:none;opacity:.55}#base i{display:block;width:100%;height:100%;background:#0e0a08}.day #base{opacity:.25}.preview #base{display:none}
+#still,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#still{z-index:1}.preview{background:#25292e}.day .preview{background:#f2ece1}
+footer{padding:0 var(--pad) max(env(safe-area-inset-bottom),clamp(10px,2.2vh,28px));justify-content:space-between;position:relative;z-index:2;pointer-events:none;min-height:48px}
+.bar{pointer-events:auto;gap:3px;color:var(--sub);font-size:clamp(15px,1vw,20px);margin-inline:-.62em}#holiday[aria-pressed=true]{color:var(--gold)}
+:is(#menu,#lights),dialog{padding:0;background:var(--panel);color:var(--fg);border:1px solid var(--hair);border-radius:18px;box-shadow:0 15px 55px #0c0b0944}
+:is(#menu,#lights){display:grid;grid-template-columns:auto auto;gap:2px 5px;padding:10px;position:absolute;bottom:calc(100% + 10px);right:var(--pad);pointer-events:auto;max-height:68dvh;max-width:calc(100vw - 32px);overflow:auto;overscroll-behavior:contain}
+:is(#menu,#lights) button{font-size:14px;text-align:left;padding:9px 15px;border-radius:9px;white-space:nowrap}
+:is(#menu,#lights) [aria-pressed=true],.filters [aria-pressed=true]{background:var(--hair);color:var(--gold)}
+dialog{width:min(700px,92vw);max-height:86dvh;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(10,12,15,.58);backdrop-filter:blur(6px)}
+.cardtop{position:sticky;top:0;justify-content:space-between;gap:14px;background:var(--panel);padding:16px 24px;border-bottom:1px solid var(--hair)}
+h2{font-size:21px;line-height:1.4;letter-spacing:-.035em;font-weight:600;margin:0 auto 0 0}#close{margin-right:-.5em}#download{font-size:14px;color:var(--gold)}
+#portrait{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 30%}
+#about{display:flex;gap:24px;align-items:center;padding:32px}#sheet[data-current=about]{width:min(540px,92vw)}#about p{margin:0 0 10px}#about a,#papers .links{font-size:14px;color:var(--gold)}.links{gap:16px;flex-wrap:wrap}.links a:hover,#about a:hover{text-decoration:underline}
+#cv img{display:block;width:100%;background:white}
+#pubs{padding:18px 24px 25px}.filters{flex-wrap:wrap;gap:3px}.filters button{border-radius:8px;padding:6px 12px;font-size:14px}
+article{padding:20px 0;border-bottom:1px solid var(--hair)}article:last-child{border-bottom:none;padding-bottom:0}
+article small{color:var(--sub);font-size:13px}article>a{display:block;font-size:18px;font-weight:600;letter-spacing:-.02em;margin-top:4px;line-height:1.35}article p{font-size:14px;color:var(--sub);margin:7px 0}article b{color:var(--fg)}
+@media(max-width:660px){header{padding-top:max(14px,env(safe-area-inset-top))}#home{font-size:clamp(17px,5vw,24px)}nav{gap:clamp(10px,3.6vw,19px);font-size:clamp(12px,3.55vw,15px)}nav .ico{font-size:16px}footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}.bar{font-size:15px;gap:0}#about{display:grid;padding:22px;gap:15px}#pubs,.cardtop{padding:14px 16px}.filters button{padding:6px;font-size:13px}article>a{font-size:16px}}
+@media(max-height:530px){header{padding-top:0}footer{padding-bottom:2px;min-height:36px}.bar{font-size:14px}:is(#menu,#lights){max-height:62dvh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#lights{left:var(--pad);right:auto;grid-template-columns:repeat(2,minmax(0,1fr));width:min(372px,calc(100vw - 2 * var(--pad)));scrollbar-width:thin}
+#lights button{padding:9px 10px;white-space:normal;line-height:1.28;font-size:clamp(12px,3.6vw,14px)}
+#lights button:before{content:"";display:inline-block;width:6px;height:6px;border:1px solid currentColor;margin-right:8px;vertical-align:2px;border-radius:50%}
+#lights [aria-pressed=true]:before{background:currentColor;box-shadow:0 0 8px currentColor}
+#lights strong{grid-column:span 2;font-size:12px;font-weight:600;color:var(--sub);padding:7px 10px}
+#lights strong:not(:first-child){border-top:1px solid var(--hair);margin-top:6px;padding-top:10px}
+#music[aria-pressed=true],#articleLink{color:var(--gold)}#articleLink{font-size:14px}
+#sheet[data-current=paper]{width:min(815px,93vw)}#articlePage{display:block;width:100%;background:white}
+
+@media(max-width:450px){footer .ico{width:min(10vw,40px);height:40px}.bar{gap:0}#lights button{padding:10px 5px}#lights button:before{margin-right:5px}}
+h1{font:inherit;margin:0;white-space:nowrap}nav a{min-height:42px;display:inline-flex;align-items:center}
+#jump{display:none}#sourceLink{font-size:14px;color:var(--gold)}
+#sourceLink,#articleLink,#download{white-space:nowrap;padding:6px 0}
+#sheet .cardtop{z-index:1}#about .interests{font-size:14px;line-height:1.5;color:var(--sub);margin-bottom:14px}
+#about .links{margin-top:6px}#about a{overflow-wrap:anywhere}
+#stage[aria-busy=true]{cursor:progress}
+#stage:focus-visible{outline:1px dotted var(--sub);outline-offset:-5px}
+button,nav a{-webkit-tap-highlight-color:transparent}
+#menu button,#lights button{min-height:39px}
+@media(max-width:660px) and (orientation:portrait){
+ body{grid-template-rows:auto minmax(0,1fr) auto auto}
+ #jump:not([hidden]){display:flex;justify-content:center;align-items:center;gap:clamp(12px,5vw,30px);margin-bottom:clamp(12px,5dvh,48px);font-weight:500;color:var(--sub);font-size:14px}
+ #jump button{padding:11px 3px}
+ footer{grid-row:4}
+ #stage{grid-row:2}
+ .cardtop h2{font-size:17px}#sheet[data-current=paper] .cardtop{gap:10px}
+}
+@media(max-width:530px){
+ header{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+ footer{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ footer .bar{margin:0;gap:0}
+ footer .ico{width:min(11vw,44px);height:44px}
+ #minus,#plus{display:none}
+ :is(#menu,#lights) button{min-height:42px}
+ #menu button{padding:8px 10px;font-size:13px}
+ #sheet[data-current=paper] .cardtop h2{font-size:15px}#about{padding:20px}#about img{height:88px;width:88px}
+}
+@media(max-width:358px){nav{font-size:12px;gap:9px}#home{font-size:16px}#theme{font-size:14px}#menu button{padding-inline:7px}#menu{right:10px;max-width:calc(100vw - 20px)}}
+@media(pointer:coarse){.filters button,article .links a{min-height:39px;display:inline-flex;align-items:center}}
+</style></head>
+<body class="preview">
+<header><h1><button id="home" aria-label="Yuhao Wei, home">Yuhao Wei</button></h1>
+<nav aria-label="Main"><a href="#about" data-page="about">About</a><a href="#publications" data-page="pubs">Publications</a><a href="#cv" data-page="cv">CV</a><button id="theme" class="ico" aria-label="Daylight"></button></nav></header>
+<main id="stage" tabindex="0" aria-label="Loft"><div id="base" aria-hidden="true"><i></i></div><img id="still" fetchpriority="high" src="assets/house0.jpg" alt="Loft at dusk" draggable="false"></main>
+<div id="jump" role="group" aria-label="Explore rooms"><button data-room="study">Study</button><button data-room="living">Living room</button><button data-room="garage">Garage</button></div>
+<footer>
+<div class="bar">
+<button class="ico" id="back" aria-label="Back" hidden></button>
+<button class="ico" id="holiday" aria-label="Christmas decorations"></button>
+<button class="ico" id="motion" aria-label="Pause" hidden></button>
+<button class="ico" id="music" aria-label="Play Last Ferry" aria-pressed="false"></button>
+<button class="ico" id="tv" aria-label="Change TV scene" hidden></button>
+<button class="ico" id="lamp" aria-label="Lights" aria-expanded="false" aria-controls="lights" hidden></button>
+</div>
+<div class="bar">
+<button class="ico" id="article" aria-label="Read paper" hidden></button>
+<button class="ico" id="turn" aria-label="Rotate view" hidden></button>
+<button class="ico" id="minus" aria-label="Zoom out"></button>
+<button class="ico" id="plus" aria-label="Zoom in"></button>
+<button class="ico" id="reset" aria-label="Reset view"></button>
+<button class="ico" id="views" aria-label="Views" aria-controls="menu" aria-expanded="false"></button>
+</div>
+<div id="lights" role="group" aria-label="Lights" hidden></div>
+<div id="menu" role="group" aria-label="Views" hidden></div>
+</footer>
+<dialog id="sheet" aria-labelledby="title"><div class="cardtop"><h2 id="title"></h2><a id="download" href="assets/Yuhao_Wei_CV.pdf" download="Yuhao_Wei_CV.pdf" hidden>Download PDF</a><a id="sourceLink" target="_blank" rel="noopener noreferrer" hidden>Article ↗</a><a id="articleLink" target="_blank" rel="noopener noreferrer" hidden>PDF ↗</a><button class="ico" id="close" aria-label="Close"></button></div>
+<section id="about" hidden><img id="portrait" loading="lazy" src="assets/avatar.jpg" alt="Yuhao Wei"><div><p>PhD Student in Computer Science<br>The University of Sydney</p><p class="interests">Medical imaging, 3D computer vision and robot learning</p><a href="mailto:yuhao.wei@sydney.edu.au">yuhao.wei@sydney.edu.au</a><div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/yuhaowe">GitHub</a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/yuhao-wei/">LinkedIn</a></div></div></section>
+<section id="paper" hidden><img id="articlePage" alt=""></section>
+<section id="pubs" hidden><div class="filters" role="group" aria-label="Filter by publication type"><button data-field="all">All</button><button data-field="preprint">Preprints</button><button data-field="journal">Journal articles</button></div><div id="papers"></div></section>
+<section id="cv" hidden><img loading="lazy" src="assets/cv.png" alt="Yuhao Wei CV"></section>
+</dialog>
+
+<noscript><style>body{display:block;overflow:auto;padding:6vw;max-width:880px;margin:auto}header,footer,#jump{display:none!important}main{height:min(40vw,440px)}#still{transform:none}noscript a{color:var(--gold);text-decoration:underline}noscript li{margin:16px 0}</style><h2>Yuhao Wei</h2><p>Computer Science · The University of Sydney</p><a href="mailto:yuhao.wei@sydney.edu.au">yuhao.wei@sydney.edu.au</a> · <a href="assets/Yuhao_Wei_CV.pdf" download="Yuhao_Wei_CV.pdf">CV</a><h3>Publications</h3><ul><li><a href="https://arxiv.org/abs/2612.16912">CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</a> · arXiv preprint · 2026</li><li><a href="https://arxiv.org/abs/2610.28985">MedBOE: Optimization-Based Estimation of Complete Patient Body Models from Whole-Body Medical Imaging</a> · arXiv preprint · 2026</li><li><a href="https://doi.org/10.1038/s41598-025-01805-6">Mechanisms of temperature effects on the tensile properties and dislocation behavior of Mg-Zn-Ca alloys</a> · Scientific Reports · 2025</li><li><a href="https://doi.org/10.3390/en15176313">An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors</a> · Energies · 2022</li></ul></noscript><script src="assets/website.js"></script></body></html>
