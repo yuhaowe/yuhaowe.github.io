@@ -1,2 +1,1 @@
-# yuhaowe.github.io
-Yuhao Wei · Medical imaging, computer vision and robotics at the University of Sydney.
+Yuhao Wei · PhD student in Computer Science at the University of Sydney
