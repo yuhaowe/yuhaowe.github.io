@@ -22,7 +22,7 @@ nav button{min-height:42px}
 svg{width:1.28em;height:1.28em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;display:block;flex-shrink:0}
 .ico{width:2.48em;height:2.48em;display:grid;place-items:center;border-radius:50%}
 .ico:hover,.ico[aria-expanded=true]{background:var(--hair)}
-#theme{margin-inline:-.62em}
+#points{margin-inline:-.62em}
 #stage{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-4px}
 #base{position:absolute;inset:0;pointer-events:none;opacity:.55}#base i{display:block;width:100%;height:100%;background:#0e0a08}.day #base{opacity:.25}.preview #base{display:none}
 #still,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -84,13 +84,167 @@ button,nav a{-webkit-tap-highlight-color:transparent}
  #menu button{padding:8px 10px;font-size:13px}
  #sheet[data-current=paper] .cardtop h2{font-size:15px}#about{padding:20px}#about img{height:88px;width:88px}
 }
-@media(max-width:358px){nav{font-size:12px;gap:9px}#home{font-size:16px}#theme{font-size:14px}#menu button{padding-inline:7px}#menu{right:10px;max-width:calc(100vw - 20px)}}
+@media(max-width:358px){nav{font-size:12px;gap:9px}#home{font-size:16px}#points{font-size:14px}#menu button{padding-inline:7px}#menu{right:10px;max-width:calc(100vw - 20px)}}
 @media(pointer:coarse){.filters button,article .links a{min-height:39px;display:inline-flex;align-items:center}}
+
+#points{margin-inline:-.62em}
+#points svg{width:1.18em;height:1.18em}
+#points[aria-pressed=false]{opacity:.56}
+#pins{position:absolute;inset:0;pointer-events:none;z-index:2}
+.pin{position:absolute;display:grid;place-items:center;width:34px;height:34px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:auto;touch-action:manipulation;outline-offset:-4px}
+.pin::before,.pin::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.pin::before{width:6px;height:6px;background:#fff6de;box-shadow:0 1px 3px #251208c9,0 0 0 2px #33211269;transition:transform .2s}
+.pin::after{width:15px;height:15px;box-sizing:border-box;border:1px solid #fff6e3da;box-shadow:0 1px 4px #27190773,inset 0 0 3px #1b140f5c;transition:transform .18s,background-color .18s}
+.pin[aria-pressed=true]::before{background:#ffce7f}
+.pin[aria-pressed=true]::after{border-color:#ffd394}
+.pin span{
+ position:absolute;left:50%;transform:translate(-50%,4px);bottom:calc(100% + 2px);
+ color:#fff9ef;background:#211e1ae8;font:500 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ white-space:nowrap;padding:6px 10px;border-radius:8px;box-shadow:0 2px 12px #19110729;pointer-events:none;
+ opacity:0;visibility:hidden;transition:transform .17s,opacity .14s
+}
+.pin[data-below] span{bottom:auto;top:calc(100% + 2px)}
+.pin[data-side=left] span{left:4px;transform:translate(0,4px)}
+.pin[data-side=right] span{left:auto;right:4px;transform:translate(0,4px)}
+.pin:focus-visible span{visibility:visible;opacity:1;translate:0 -4px}
+.pin:focus-visible{outline-color:#fff2d5;z-index:2}
+.pin:focus-visible::after{transform:scale(1.32)}
+.pin:active::before{transform:scale(.6)}
+@media (hover:hover){
+ .pin:hover{z-index:2}
+ .pin:hover::after{transform:scale(1.38);background-color:#ffdf932d}
+ .pin:hover span{visibility:visible;opacity:1;translate:0 -4px}
+}
+@media (max-width:630px){
+ .pin{width:37px;height:37px}
+ .pin::before{width:5px;height:5px}
+ .pin::after{width:12px;height:12px}
+}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes find-pin{0%{opacity:0;transform:scale(.6)}48%{opacity:1;transform:scale(1.5)}100%{transform:scale(1)}}
+ .pin.arrive::after{animation:find-pin .75s ease-out}
+}
+@media (prefers-reduced-motion:reduce){.pin *,.pin::after,.pin::before{transition:none}}
+#stage:has(.pin:focus-visible){outline:none}
+
+#loader{
+ position:fixed;inset:0;z-index:2;pointer-events:none;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 78% 44%,#424854 0%,transparent 62%),
+ radial-gradient(ellipse at 26% 67%,#483c35 0%,transparent 55%),linear-gradient(123deg,#20242c,#151a20);
+ transition:opacity .24s ease-in-out
+}
+.day #loader{
+ background:radial-gradient(ellipse at 83% 45%,#fffdfa,transparent 65%),
+ radial-gradient(ellipse at 27% 72%,#efd0b9,transparent 65%),linear-gradient(125deg,#ccac95,#f6eadf 68%,#d7baa5)
+}
+#loader svg{width:clamp(205px,17vw,267px);height:auto;max-width:65vw;max-height:55vh;overflow:visible;stroke:none;fill:inherit;stroke-width:1;transform:translateY(4%)}
+#loader .parts>*{transform-origin:0 0;transform-box:view-box}
+#loader::before{content:'';position:absolute;width:clamp(154px,16vw,234px);height:22px;background:#0b0a0a80;top:calc(50% + clamp(68px,6.2vw,100px));filter:blur(18px);border-radius:50%}
+.day #loader::before{background:#723d2263}
+body:has(#loader:not([data-done])) :is(footer,#jump){visibility:hidden}
+body:has(#loader:not([data-done])) header::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:1px;background:var(--hair)}
+@media(prefers-reduced-motion:reduce){#loader{transition:none}}
+
+#sky-still{
+ position:absolute;inset:0;z-index:1;pointer-events:none;
+ -webkit-mask:center / contain no-repeat;mask:center / contain no-repeat
+}
+body:not(.preview) #sky-still{display:none}
+
+
 </style></head>
 <body class="preview">
 <header><h1><button id="home" aria-label="Yuhao Wei, home">Yuhao Wei</button></h1>
-<nav aria-label="Main"><a href="#about" data-page="about">About</a><a href="#publications" data-page="pubs">Publications</a><a href="#cv" data-page="cv">CV</a><button id="theme" class="ico" aria-label="Daylight"></button></nav></header>
-<main id="stage" tabindex="0" aria-label="Loft"><div id="base" aria-hidden="true"><i></i></div><img id="still" fetchpriority="high" src="assets/house0.jpg" alt="Loft at dusk" draggable="false"></main>
+<nav aria-label="Main"><a href="#about" data-page="about">About</a><a href="#publications" data-page="pubs">Publications</a><a href="#cv" data-page="cv">CV</a><button id="points" aria-label="Hide interactive points" class="ico" aria-pressed="true" aria-controls="pins" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.9" stroke="none" fill="currentColor"/></svg></button></nav></header>
+<main id="stage" tabindex="0" aria-label="Loft"><div id="base" aria-hidden="true"><i></i></div><img id="still" fetchpriority="high" alt="Loft" draggable="false"><div id="sky-still" aria-hidden="true" hidden></div><noscript><img src="assets/house0.jpg?v=sydney29" alt="Loft" style="width:100%;height:100%;object-fit:contain"></noscript><div id="pins" role="group" aria-label="Interactive objects"></div><div id="loader" role="status" aria-label="Building the studio">
+<svg viewBox="0 0 260 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="top" x2=".36" y2=".98"><stop stop-color="#ebd3ae"/><stop offset="1" stop-color="#c9ad88"/></linearGradient>
+  <linearGradient id="steel" x2=".07" y2="1"><stop stop-color="#fffdf7"/><stop offset=".29" stop-color="#dcd9d3"/><stop offset=".8" stop-color="#9d9fa1"/><stop offset="1" stop-color="#7b7f82"/></linearGradient>
+  <linearGradient id="rotor"><stop stop-color="#66696a"/><stop offset=".25" stop-color="#f9f8f0"/><stop offset=".68" stop-color="#d2d0c8"/><stop offset=".95" stop-color="#838489"/></linearGradient>
+  <g id="wood-block" stroke="#433329" stroke-opacity=".27" stroke-width=".8">
+   <path d="M-1.5-6.7 14.7-1.2 1.5 6.7-14.7 1.2Z" fill="var(--hi)"/>
+   <path d="M-14.7 1.2 1.5 6.7V23.1L-14.7 17.6Z" fill="var(--mid)"/>
+   <path d="M1.5 6.7 14.7-1.2V15.2L1.5 23.1Z" fill="var(--lo)"/>
+   <path d="M-14.2 1.3 1.5 6.6 14.2-1" fill="none" stroke="#fff" stroke-opacity=".41"/>
+  </g>
+  <g id="link-arm"><rect x="0" y="-6.3" width="100" height="12.6" rx="7" fill="url(#steel)" stroke="#494846" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="M10-3.7H90" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/></g>
+  <g id="bearing"><circle r="7.5" fill="#383838"/><circle cy="-.5" r="5.75" fill="url(#steel)"/><circle r="2.45" fill="#606164"/><circle cy="-.7" r="1.2" fill="#b5b5b3"/></g>
+ </defs>
+ <g stroke-width=".8" stroke-linejoin="round">
+  <path d="M27 125 167 172 233 133V138L167 177 27 130Z" fill="#927457" stroke="#8f7354"/>
+  <path d="M27 125 167 172V177L27 130Z" fill="#b69471"/>
+  <path d="M27 125 92 86 232 133 167 172Z" fill="url(#top)" stroke="#b99870"/>
+  <path d="M27.8 125 167 171.6 231.6 133" fill="none" stroke="#fff8de" stroke-opacity=".8"/>
+  <path d="M38 125 93 92 220 134" fill="none" stroke="#856843" opacity=".17"/>
+ </g>
+ <ellipse cx="186" cy="136" rx="23" ry="8" fill="#5b3d26" opacity=".2"/>
+ <g fill="#51391f" opacity=".21"><ellipse cx="68" cy="120" rx="17" ry="6.4"/><ellipse cx="131" cy="121" rx="17" ry="6.4"/></g>
+ <g stroke="#353533" stroke-width="1.5">
+  <path d="M171 132V127H203V132C202 142 172 141 171 132" fill="#48494a"/>
+  <ellipse cx="187" cy="127" rx="16" ry="6.3" fill="url(#steel)"/>
+  <path d="M176 127V110H198V127C196 134 178 133 176 127" fill="url(#rotor)"/>
+  <ellipse cx="187" cy="110" rx="11" ry="4.7" fill="#4d4e4b"/>
+  <path d="M180 111V99H194V111C191 114 183 114 180 111" fill="#565657"/>
+  <path d="M179 124Q185 127 195 125" fill="none" stroke="#646468" stroke-width="1.3"/>
+ </g>
+ <g class="parts">
+  <g id="block0" style="--hi:#f3a576;--mid:#ca6942;--lo:#9e4932"><use href="#wood-block"/></g>
+  <g id="block1" style="--hi:#9ec1b2;--mid:#558b83;--lo:#335f60"><use href="#wood-block"/></g>
+  <g id="block2" style="--hi:#ffdf91;--mid:#e6aa49;--lo:#bf7f32"><use href="#wood-block"/></g>
+  <g id="boom"><use href="#link-arm"/></g>
+  <g id="tip"><use href="#link-arm"/></g>
+  <g transform="translate(187 100)"><use href="#bearing"/></g>
+  <g id="joint"><use href="#bearing"/></g>
+  <g id="hand">
+   <rect x="-5" y="-1" width="10" height="16" rx="3" fill="url(#rotor)" stroke="#393736" stroke-width="1.6"/>
+   <circle r="5.4" fill="url(#steel)" stroke="#363637" stroke-width="1.5"/>
+   <rect x="-10" y="12" width="20" height="4.5" rx="1.5" fill="#393735"/>
+  </g>
+  <g id="clawA"><path d="M5 13H0V24H2" fill="none" stroke="#343332" stroke-width="2.8"/></g>
+  <g id="clawB"><path d="M-5 13H0V24H-2" fill="none" stroke="#343332" stroke-width="2.8"/></g>
+ </g>
+</svg>
+<script>
+(()=>{
+ const bench=document.getElementById('loader');
+ const frames={},N=144;
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+ const move=(x,y)=>'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px)';
+ const track=(k,m)=>{(frames[k]||=[]).push({transform:m})};
+ function link(k,x,y,u,v){
+  let a=Math.atan2(v-y,u-x)*180/Math.PI;if(a>90)a-=360;
+  track(k,move(x,y)+' rotate('+a.toFixed(2)+'deg) scaleX('+(Math.hypot(u-x,v-y)/100).toFixed(4)+')')
+ }
+ for(let f=0;f<=N;f++){
+  const step=Math.min(2,Math.floor(f*3/N)),t=f*3/N-step;
+  const e=(a,b)=>ease((t-a)/(b-a));
+  const reach=e(.22,.56)-e(.80,1);
+  const x=lerp(66.8,132.6,reach);
+  const from=119.3-(3-step)*16.4,to=119.7-(step+1)*16.4;
+  const high=41.5,y=lerp(from,high,e(.10,.28))+(to-high)*(e(.51,.66)-e(.72,.84))+(from+16.4-high)*e(.93,1);
+  const grip=16.4+(1-e(.035,.10)+e(.68,.74))*4.4;
+  const wx=x,wy=y-18;
+  const dx=wx-187,dy=wy-100,r=Math.hypot(dx,dy);
+  const lift=Math.sqrt(Math.max(0,71*71-r*r*.25));
+  const ex=187+dx*.5-dy/r*lift,ey=100+dy*.5+dx/r*lift;
+  link('boom',187,100,ex,ey);link('tip',ex,ey,wx,wy);
+  track('joint',move(ex,ey));track('hand',move(wx,wy));
+  track('clawA',move(wx-grip,wy));track('clawB',move(wx+grip,wy));
+  for(let i=0;i<3;i++){
+   const placed=i<step||i===step&&t>=.66;
+   track('block'+i,placed?move(132.6,119.7-(i+1)*16.4):i===step?move(x,y):move(66.8,119.3-(3-i)*16.4))
+  }
+ }
+ for(const [id,keys] of Object.entries(frames)){
+  const el=bench.querySelector('#'+id);
+  el.style.transform=keys[15].transform;
+  if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate(keys,{duration:5050,iterations:Infinity,direction:'alternate',delay:-320})
+ }
+})();
+</script></div>
+</main>
 <div id="jump" role="group" aria-label="Explore rooms"><button data-room="study">Study</button><button data-room="living">Living room</button><button data-room="garage">Garage</button></div>
 <footer>
 <div class="bar">
@@ -119,4 +273,4 @@ button,nav a{-webkit-tap-highlight-color:transparent}
 <section id="cv" hidden><img loading="lazy" src="assets/cv.png" alt="Yuhao Wei CV"></section>
 </dialog>
 
-<noscript><style>body{display:block;overflow:auto;padding:6vw;max-width:880px;margin:auto}header,footer,#jump{display:none!important}main{height:min(40vw,440px)}#still{transform:none}noscript a{color:var(--gold);text-decoration:underline}noscript li{margin:16px 0}</style><h2>Yuhao Wei</h2><p>Computer Science · The University of Sydney</p><a href="mailto:yuhao.wei@sydney.edu.au">yuhao.wei@sydney.edu.au</a> · <a href="assets/Yuhao_Wei_CV.pdf" download="Yuhao_Wei_CV.pdf">CV</a><h3>Publications</h3><ul><li><a href="https://arxiv.org/abs/2612.16912">CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</a> · arXiv preprint · 2026</li><li><a href="https://arxiv.org/abs/2610.28985">MedBOE: Optimization-Based Estimation of Complete Patient Body Models from Whole-Body Medical Imaging</a> · arXiv preprint · 2026</li><li><a href="https://doi.org/10.1038/s41598-025-01805-6">Mechanisms of temperature effects on the tensile properties and dislocation behavior of Mg-Zn-Ca alloys</a> · Scientific Reports · 2025</li><li><a href="https://doi.org/10.3390/en15176313">An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors</a> · Energies · 2022</li></ul></noscript><script src="assets/website.js"></script></body></html>
+<noscript><style>#loader,#still{display:none!important}body{display:block;overflow:auto;padding:6vw;max-width:880px;margin:auto}header,footer,#jump{display:none!important}main{height:min(40vw,440px)}#still{transform:none}noscript a{color:var(--gold);text-decoration:underline}noscript li{margin:16px 0}</style><h2>Yuhao Wei</h2><p>Computer Science · The University of Sydney</p><a href="mailto:yuhao.wei@sydney.edu.au">yuhao.wei@sydney.edu.au</a> · <a href="assets/Yuhao_Wei_CV.pdf" download="Yuhao_Wei_CV.pdf">CV</a><h3>Publications</h3><ul><li><a href="https://doi.org/10.3390/en15176313">An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors</a> · Energies · 2022</li><li><a href="https://doi.org/10.1038/s41598-025-01805-6">Mechanisms of temperature effects on the tensile properties and dislocation behavior of Mg-Zn-Ca alloys</a> · Scientific Reports · 2025</li><li><a href="https://arxiv.org/abs/2612.16912">CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</a> · arXiv preprint · 2026</li></ul></noscript><script src="assets/website.js?v=sydney29"></script></body></html>
