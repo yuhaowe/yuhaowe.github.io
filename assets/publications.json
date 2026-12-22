@@ -1,0 +1,153 @@
+{
+  "edition": 34,
+  "papers": [
+    {
+      "id": "codescaff",
+      "year": 2026,
+      "venue": "arXiv preprint",
+      "ref": "2612.16912",
+      "authors": [
+        "Jinhe Tang",
+        "Yuhao Wei",
+        "Ruixiao Dai",
+        "Yanan Zhou",
+        "Weiming Zhi"
+      ],
+      "title": "CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies",
+      "topics": "Robotics robot learning manipulation reinforcement learning two arms",
+      "links": {
+        "PDF": "https://arxiv.org/pdf/2612.16912",
+        "Project & demos": "https://aus.bot/research/CodeScaff/"
+      },
+      "bib": "@misc{codescaff2026,\n  title = {{CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies}},\n  author = {Tang, Jinhe and Wei, Yuhao and Dai, Ruixiao and Zhou, Yanan and Zhi, Weiming},\n  year = {2026},\n  archivePrefix = {arXiv},\n  eprint = {2612.16912},\n  doi = {10.48550/arXiv.2612.16912}\n}",
+      "link": "https://arxiv.org/abs/2612.16912",
+      "type": "preprint",
+      "underReview": true
+    },
+    {
+      "id": "medboe",
+      "year": 2026,
+      "venue": "arXiv preprint",
+      "ref": "2610.28985",
+      "authors": [
+        "Hoijoon Jung",
+        "Yuhao Wei",
+        "Mingxiao Tu",
+        "Younhyun Jung",
+        "Michael Fulham",
+        "Jinman Kim"
+      ],
+      "equal": 2,
+      "title": "MedBOE: Optimization-Based Estimation of Complete Patient Body Models from Whole-Body Medical Imaging",
+      "topics": "3D reconstruction PET CT computer vision",
+      "links": {
+        "PDF": "https://arxiv.org/pdf/2610.28985"
+      },
+      "bib": "@misc{medboe2026,\n  title = {{MedBOE: Optimization-Based Estimation of Complete Patient Body Models from Whole-Body Medical Imaging}},\n  author = {Jung, Hoijoon and Wei, Yuhao and Tu, Mingxiao and Jung, Younhyun and Fulham, Michael and Kim, Jinman},\n  year = {2026},\n  archivePrefix = {arXiv},\n  eprint = {2610.28985},\n  doi = {10.48550/arXiv.2610.28985}\n}",
+      "link": "https://arxiv.org/abs/2610.28985",
+      "type": "preprint",
+      "underReview": true
+    },
+    {
+      "id": "contact-priors",
+      "year": 2026,
+      "title": "Pretraining Proprioceptive Contact Priors for Reuse Across Controllers",
+      "authors": [
+        "Yijie Lu",
+        "Ruixiao Dai",
+        "Yuhao Wei",
+        "Yiming Zhou",
+        "James Yi Jie Zhao",
+        "Weiming Zhi"
+      ],
+      "type": "review",
+      "venue": "Under review"
+    },
+    {
+      "id": "diray",
+      "year": 2026,
+      "title": "DIRay: Depth-Aware Implicit Reconstruction of 3D Bone Surfaces from a Single X-ray",
+      "authors": [
+        "Yuhao Wei",
+        "Ge Jin",
+        "Michael Fulham",
+        "Lei Bi",
+        "Jerome Schmid",
+        "Jinman Kim"
+      ],
+      "type": "review",
+      "venue": "Under review"
+    },
+    {
+      "id": "anatopet",
+      "year": 2026,
+      "title": "AnatoPET: Anatomical Association for Grounding and Verifying Structured Findings in PET/CT",
+      "authors": [
+        "Boyu Wei",
+        "Shuchang Ye",
+        "Yuhao Wei",
+        "Jinman Kim"
+      ],
+      "type": "review",
+      "venue": "Under review"
+    },
+    {
+      "id": "bcpose",
+      "year": 2026,
+      "title": "BCPose: Biomechanically constrained monocular human mesh recovery for in-bed patient posture monitoring",
+      "authors": [
+        "Yuhao Wei",
+        "Mingxiao Tu",
+        "Hoijoon Jung",
+        "Jinman Kim"
+      ],
+      "type": "review",
+      "venue": "Under review"
+    },
+    {
+      "id": "alloys",
+      "year": 2025,
+      "venue": "Scientific Reports",
+      "volume": "15",
+      "pages": "18066",
+      "doi": "10.1038/s41598-025-01805-6",
+      "authors": [
+        "Yang Yu",
+        "Yuhao Wei",
+        "Yaoyao Song",
+        "Haoge Shou",
+        "Liuyong He"
+      ],
+      "title": "Mechanisms of temperature effects on the tensile properties and dislocation behavior of Mg-Zn-Ca alloys",
+      "topics": "mechanics materials magnesium",
+      "links": {
+        "PDF": "https://www.nature.com/articles/s41598-025-01805-6.pdf"
+      },
+      "bib": "@article{alloys2025,\n  title = {{Mechanisms of temperature effects on the tensile properties and dislocation behavior of Mg-Zn-Ca alloys}},\n  author = {Yu, Yang and Wei, Yuhao and Song, Yaoyao and Shou, Haoge and He, Liuyong},\n  year = {2025},\n  journal = {Scientific Reports},\n  volume = {15},\n  pages = {18066},\n  doi = {10.1038/s41598-025-01805-6}\n}",
+      "link": "https://doi.org/10.1038/s41598-025-01805-6",
+      "type": "journal"
+    },
+    {
+      "id": "motors",
+      "year": 2022,
+      "venue": "Energies",
+      "volume": "15",
+      "number": "17",
+      "pages": "6313",
+      "doi": "10.3390/en15176313",
+      "authors": [
+        "Yuhao Wei",
+        "Li Sun",
+        "Zhongxian Chen"
+      ],
+      "title": "An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors",
+      "topics": "PMSM control theory electricity",
+      "links": {
+        "PDF": "https://www.mdpi.com/1996-1073/15/17/6313/pdf"
+      },
+      "bib": "@article{motors2022,\n  title = {{An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors}},\n  author = {Wei, Yuhao and Sun, Li and Chen, Zhongxian},\n  year = {2022},\n  journal = {Energies},\n  volume = {15},\n  number = {17},\n  pages = {6313},\n  doi = {10.3390/en15176313}\n}",
+      "link": "https://doi.org/10.3390/en15176313",
+      "type": "journal"
+    }
+  ]
+}
