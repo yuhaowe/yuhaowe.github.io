@@ -1,46 +1,96 @@
+;(() => {
+  'use strict';
+  const zone = new Intl.DateTimeFormat('en-AU', {
+    timeZone: 'Australia/Sydney', calendar: 'gregory', numberingSystem: 'latn',
+    year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  const labels = ['Deep night', 'Dawn', 'Morning', 'Noon', 'Afternoon', 'Sunset', 'Dusk', 'Night'];
+  const light = [0, 0.32, 0.91, 1, 0.82, 0.42, 0.09, 0.015];
+  const rad = Math.PI / 180;
+  const latitude = -33.8688 * rad, longitude = 151.2093;
+  let cached;
+
+  function local(instant) {
+    const t = {};
+    for (const part of zone.formatToParts(instant)) {
+      if (part.type !== 'literal') t[part.type] = Number(part.value);
+    }
+    t.hour %= 24;
+    return t;
+  }
+
+  function schedule(t) {
+    const date = Date.UTC(t.year, t.month - 1, t.day);
+    if (cached && date === cached.date) return cached;
+    // Use the Sydney offset at midday, even during the repeated/skipped early
+    // hours on clock-change Sundays. 02:00 UTC is 12:00 or 13:00 in Sydney.
+    const offset = local(date + 7200000).hour - 2;
+    const jan = Date.UTC(t.year, 0, 1);
+    const g = 2 * Math.PI * (date - jan) / (Date.UTC(t.year + 1, 0, 1) - jan);
+    const { sin, cos, acos } = Math;
+    // NOAA fractional-year approximation, with standard horizon refraction.
+    const eq = 229.18 * (0.000075 + 0.001868*cos(g) - 0.032077*sin(g)
+      - 0.014615*cos(2*g) - 0.040849*sin(2*g));
+    const dec = 0.006918 - 0.399912*cos(g) + 0.070257*sin(g)
+      - 0.006758*cos(2*g) + 0.000907*sin(2*g) - 0.002697*cos(3*g) + 0.00148*sin(3*g);
+    const noon = 12 + offset - longitude / 15 - eq / 60;
+    const half = acos((cos(90.833 * rad) - sin(latitude)*sin(dec))
+      / (cos(latitude)*cos(dec))) / (15 * rad);
+    const sunrise = noon - half, sunset = noon + half;
+    // Both sides of midnight share the same pure black keyframe.
+    const hours = [
+      Math.max(4, sunrise - 1.1), sunrise, sunrise + half * 0.38, noon,
+      noon + half * 0.51, sunset - 0.22, sunset + 0.42, sunset + 1.32, 23
+    ];
+    cached = {date, sunrise, sunset, hours};
+    return cached;
+  }
+
+  function blend({sunrise, sunset}, hour, a, mix) {
+    const b = (a + 1) % 8;
+    const key = mix < 0.5 ? a : b;
+    const brightness = light[a] + (light[b] - light[a]) * mix;
+    return {key, label: labels[key], brightness, a, b, mix, sunrise, sunset, hour};
+  }
+
+  function at(instant = Date.now()) {
+    const ms = Number(instant);
+    const t = local(ms);
+    const day = schedule(t);
+    const hour = t.hour + t.minute/60 + t.second/3600 + ((ms % 1000 + 1000) % 1000)/3600000;
+    const hours = day.hours;
+    if (hour <= hours[0] || hour >= 23) return blend(day, hour, 0, 0);
+    let a = 0;
+    while (a < 7 && hour >= hours[a + 1]) a++;
+    const x = (hour - hours[a]) / (hours[a + 1] - hours[a]);
+    return blend(day, hour, a, x*x*(3 - 2*x));
+  }
+
+  window.SydneySun = Object.freeze({at});
+})();
+
 window.papers = [
   {
-    "id": "codescaff",
-    "year": 2026,
-    "venue": "arXiv preprint",
-    "ref": "2612.16912",
+    "id": "motors",
+    "year": 2022,
+    "venue": "Energies",
+    "volume": "15",
+    "number": "17",
+    "pages": "6313",
+    "doi": "10.3390/en15176313",
     "authors": [
-      "Jinhe Tang",
       "Yuhao Wei",
-      "Ruixiao Dai",
-      "Yanan Zhou",
-      "Weiming Zhi"
+      "Li Sun",
+      "Zhongxian Chen"
     ],
-    "title": "CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies",
-    "topics": "Robotics robot learning manipulation reinforcement learning two arms",
+    "title": "An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors",
+    "topics": "PMSM control theory electricity",
     "links": {
-      "PDF": "https://arxiv.org/pdf/2612.16912",
-      "Project & demos": "https://aus.bot/research/CodeScaff/"
+      "PDF": "https://www.mdpi.com/1996-1073/15/17/6313/pdf"
     },
-    "bib": "@misc{codescaff2026,\n  title = {{CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies}},\n  author = {Tang, Jinhe and Wei, Yuhao and Dai, Ruixiao and Zhou, Yanan and Zhi, Weiming},\n  year = {2026},\n  archivePrefix = {arXiv},\n  eprint = {2612.16912},\n  doi = {10.48550/arXiv.2612.16912}\n}",
-    "link": "https://arxiv.org/abs/2612.16912"
-  },
-  {
-    "id": "medboe",
-    "year": 2026,
-    "venue": "arXiv preprint",
-    "ref": "2610.28985",
-    "authors": [
-      "Hoijoon Jung",
-      "Yuhao Wei",
-      "Mingxiao Tu",
-      "Younhyun Jung",
-      "Michael Fulham",
-      "Jinman Kim"
-    ],
-    "equal": 2,
-    "title": "MedBOE: Optimization-Based Estimation of Complete Patient Body Models from Whole-Body Medical Imaging",
-    "topics": "3D reconstruction PET CT computer vision",
-    "links": {
-      "PDF": "https://arxiv.org/pdf/2610.28985"
-    },
-    "bib": "@misc{medboe2026,\n  title = {{MedBOE: Optimization-Based Estimation of Complete Patient Body Models from Whole-Body Medical Imaging}},\n  author = {Jung, Hoijoon and Wei, Yuhao and Tu, Mingxiao and Jung, Younhyun and Fulham, Michael and Kim, Jinman},\n  year = {2026},\n  archivePrefix = {arXiv},\n  eprint = {2610.28985},\n  doi = {10.48550/arXiv.2610.28985}\n}",
-    "link": "https://arxiv.org/abs/2610.28985"
+    "bib": "@article{motors2022,\n  title = {{An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors}},\n  author = {Wei, Yuhao and Sun, Li and Chen, Zhongxian},\n  year = {2022},\n  journal = {Energies},\n  volume = {15},\n  number = {17},\n  pages = {6313},\n  doi = {10.3390/en15176313}\n}",
+    "link": "https://doi.org/10.3390/en15176313"
   },
   {
     "id": "alloys",
@@ -65,41 +115,42 @@ window.papers = [
     "link": "https://doi.org/10.1038/s41598-025-01805-6"
   },
   {
-    "id": "motors",
-    "year": 2022,
-    "venue": "Energies",
-    "volume": "15",
-    "number": "17",
-    "pages": "6313",
-    "doi": "10.3390/en15176313",
+    "id": "codescaff",
+    "year": 2026,
+    "venue": "arXiv preprint",
+    "ref": "2612.16912",
     "authors": [
+      "Jinhe Tang",
       "Yuhao Wei",
-      "Li Sun",
-      "Zhongxian Chen"
+      "Ruixiao Dai",
+      "Yanan Zhou",
+      "Weiming Zhi"
     ],
-    "title": "An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors",
-    "topics": "PMSM control theory electricity",
+    "title": "CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies",
+    "topics": "Robotics robot learning manipulation reinforcement learning two arms",
     "links": {
-      "PDF": "https://www.mdpi.com/1996-1073/15/17/6313/pdf"
+      "PDF": "https://arxiv.org/pdf/2612.16912",
+      "Project & demos": "https://aus.bot/research/CodeScaff/"
     },
-    "bib": "@article{motors2022,\n  title = {{An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors}},\n  author = {Wei, Yuhao and Sun, Li and Chen, Zhongxian},\n  year = {2022},\n  journal = {Energies},\n  volume = {15},\n  number = {17},\n  pages = {6313},\n  doi = {10.3390/en15176313}\n}",
-    "link": "https://doi.org/10.3390/en15176313"
+    "bib": "@misc{codescaff2026,\n  title = {{CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies}},\n  author = {Tang, Jinhe and Wei, Yuhao and Dai, Ruixiao and Zhou, Yanan and Zhi, Weiming},\n  year = {2026},\n  archivePrefix = {arXiv},\n  eprint = {2612.16912},\n  doi = {10.48550/arXiv.2612.16912}\n}",
+    "link": "https://arxiv.org/abs/2612.16912"
   }
 ];
 
 
 
 ;
-window.stills={"bikes0":"assets/bikes0.jpg","bikes1":"assets/bikes1.jpg","chairs0":"assets/chairs0.jpg","chairs0p":"assets/chairs0p.jpg","chairs1":"assets/chairs1.jpg","chairs1p":"assets/chairs1p.jpg","cinema0":"assets/cinema0.jpg","cinema0p":"assets/cinema0p.jpg","cinema1":"assets/cinema1.jpg","cinema1p":"assets/cinema1p.jpg","ct0":"assets/ct0.jpg","ct1":"assets/ct1.jpg","desk0":"assets/desk0.jpg","desk1":"assets/desk1.jpg","fireside0":"assets/fireside0.jpg","fireside0p":"assets/fireside0p.jpg","fireside1":"assets/fireside1.jpg","fireside1p":"assets/fireside1p.jpg","garage0":"assets/garage0.jpg","garage1":"assets/garage1.jpg","hearth0":"assets/hearth0.jpg","hearth0p":"assets/hearth0p.jpg","hearth1":"assets/hearth1.jpg","hearth1p":"assets/hearth1p.jpg","house0":"assets/house0.jpg","house0p":"assets/house0p.jpg","house1":"assets/house1.jpg","house1p":"assets/house1p.jpg","kit0":"assets/kit0.jpg","kit1":"assets/kit1.jpg","living0":"assets/living0.jpg","living0p":"assets/living0p.jpg","living1":"assets/living1.jpg","living1p":"assets/living1p.jpg","prints0":"assets/prints0.jpg","prints1":"assets/prints1.jpg","race0":"assets/race0.jpg","race1":"assets/race1.jpg","reading0":"assets/reading0.jpg","reading0p":"assets/reading0p.jpg","reading1":"assets/reading1.jpg","reading1p":"assets/reading1p.jpg","records0":"assets/records0.jpg","records1":"assets/records1.jpg","study0":"assets/study0.jpg","study1":"assets/study1.jpg","umi0":"assets/umi0.jpg","umi1":"assets/umi1.jpg","zeno0":"assets/zeno0.jpg","zeno0p":"assets/zeno0p.jpg","zeno1":"assets/zeno1.jpg","zeno1p":"assets/zeno1p.jpg"};window.assets={"articles":{"alloys":"assets/alloys.jpg","medboe":"assets/medboe.jpg","codescaff":"assets/codescaff.jpg"}};
-const loadBundle=n=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.async=false;s.src='assets/'+n+'.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});window.loadLoft=()=>Promise.all(['three','light','lab'].map(loadBundle));window.loadPrint=name=>loadBundle('art-'+name);
+window.stills={"bikes0":"assets/bikes0.jpg","bikes1":"assets/bikes1.jpg","chairs0":"assets/chairs0.jpg","chairs0p":"assets/chairs0p.jpg","chairs1":"assets/chairs1.jpg","chairs1p":"assets/chairs1p.jpg","cinema0":"assets/cinema0.jpg","cinema0p":"assets/cinema0p.jpg","cinema1":"assets/cinema1.jpg","cinema1p":"assets/cinema1p.jpg","ct0":"assets/ct0.jpg","ct1":"assets/ct1.jpg","desk0":"assets/desk0.jpg","desk1":"assets/desk1.jpg","fireside0":"assets/fireside0.jpg","fireside0p":"assets/fireside0p.jpg","fireside1":"assets/fireside1.jpg","fireside1p":"assets/fireside1p.jpg","garage0":"assets/garage0.jpg","garage1":"assets/garage1.jpg","hearth0":"assets/hearth0.jpg","hearth0p":"assets/hearth0p.jpg","hearth1":"assets/hearth1.jpg","hearth1p":"assets/hearth1p.jpg","house0":"assets/house0.jpg","house0p":"assets/house0p.jpg","house1":"assets/house1.jpg","house1p":"assets/house1p.jpg","kit0":"assets/kit0.jpg","kit1":"assets/kit1.jpg","living0":"assets/living0.jpg","living0p":"assets/living0p.jpg","living1":"assets/living1.jpg","living1p":"assets/living1p.jpg","prints0":"assets/prints0.jpg","prints1":"assets/prints1.jpg","race0":"assets/race0.jpg","race1":"assets/race1.jpg","reading0":"assets/reading0.jpg","reading0p":"assets/reading0p.jpg","reading1":"assets/reading1.jpg","reading1p":"assets/reading1p.jpg","records0":"assets/records0.jpg","records1":"assets/records1.jpg","study0":"assets/study0.jpg","study1":"assets/study1.jpg","umi0":"assets/umi0.jpg","umi1":"assets/umi1.jpg","zeno0":"assets/zeno0.jpg","zeno0p":"assets/zeno0p.jpg","zeno1":"assets/zeno1.jpg","zeno1p":"assets/zeno1p.jpg"};window.assets={"articles":{"motors":"assets/motors.jpg","alloys":"assets/alloys.jpg","codescaff":"assets/codescaff.jpg"}};
+const loadBundle=n=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.async=false;s.src='assets/'+n+'.js'+(['lab','art-prints'].includes(n)?'?v=sydney29':'');s.onload=resolve;s.onerror=reject;document.head.append(s)});window.loadLoft=()=>Promise.all(['three','light','lab'].map(loadBundle));window.loadPrint=name=>loadBundle('art-'+name);
 (()=>{
 'use strict';
 const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 let T=window.THREE,S=window.Studio;
 const stage=q('#stage'),still=q('#still'),dialog=q('#sheet'),menu=q('#menu');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let day=0,holiday=true,room='house',real=false,failed=false,scene,renderer,ray,cam,media,raf=0,zoom=1,angle=0,tilt=0;
-const lights=q('#lights'),record=createRecord();let tvDay=0,spinning=false;
+let skyState=window.SydneySun.at();
+let day=Number(skyState.brightness>=.5),holiday=true,room='house',real=false,failed=false,scene,renderer,ray,cam,media,raf=0,zoom=1,angle=0,tilt=0;
+const lights=q('#lights'),record=createRecord();let tvDay=day,spinning=false;
 // "Last Ferry" - an original 16-bar ballad for felt piano, upright bass and brushes.
 // Render on first request, retaining the tails across the loop seam.
 function createRecord(){
@@ -233,9 +284,9 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let paused=motion.matches,clock=1.52,last=0,playing=0;
 const views={house:'Home',study:'Study',desk:'Desk',prints:'Paper wall',ct:'CT scanner',umi:'UMI workbench',living:'Living room',zeno:'Zeno',reading:'Window seat',cinema:'TV',records:'Turntable',hearth:'Fireplace',fireside:'Fire',chairs:'Seating',garage:'Garage',race:'Formula 46',bikes:'Motorcycles',kit:'Riding gear'};
 const group=k=>({house:'house',study:'house',living:'house',garage:'house',desk:'study',umi:'study',zeno:'living',hearth:'living',fireside:'hearth',cinema:'living',chairs:'living',reading:'living',race:'garage',bikes:'garage',ct:'study',prints:'study',records:'living',kit:'garage'})[k];
-const enter={house:'study',study:'desk',desk:'prints',prints:'paper1',ct:'scan',cinema:'tvSwitch',records:'music',umi:'action',zeno:'action',living:'hearth',hearth:'fireside',garage:'race'};
-const fields={preprint:['codescaff','medboe'],journal:['alloys','motors'],all:window.papers.map(p=>p.id)};
-const articleKeys=['alloys','medboe','codescaff'];
+const enter={house:'study',study:'desk',desk:'prints',prints:'paper0',ct:'scan',cinema:'tvSwitch',records:'music',umi:'arm',zeno:'greet',living:'hearth',hearth:'fireside',garage:'race'};
+const fields={preprint:['codescaff'],journal:['motors','alloys'],all:window.papers.map(p=>p.id)};
+const articleKeys=fields.all;
 const homeTitle=document.title;
 let routing=false,returnTo=''; 
 function writeRoute(key,push=false){
@@ -290,9 +341,9 @@ function link(s,url){
  const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';a.href=url;a.textContent=s;return a
 }
 function readPaper(i){
- const id=['alloys','medboe','codescaff'][i],p=window.papers.find(v=>v.id===id);
+ const id=articleKeys[i],p=window.papers[i];if(!p)return;
  const art=q('#articlePage');art.src=window.assets.articles[id];art.alt=p.title;
- q('#articleLink').href=p.links.PDF;q('#sourceLink').href=p.link;panel('paper',id);document.title=p.title+' | Yuhao Wei';q('#title').textContent=['Scientific Reports','MedBOE','CodeScaff'][i]+' · '+p.year
+ q('#articleLink').href=p.links.PDF;q('#sourceLink').href=p.link;panel('paper',id);document.title=p.title+' | Yuhao Wei';q('#title').textContent=['Energies','Scientific Reports','CodeScaff'][i]+' · '+p.year
 }
 function publications(k='all'){
  const wrap=q('#papers');wrap.replaceChildren();
@@ -336,6 +387,10 @@ function showLights(open){
  for(const [name,list,keys] of districts){
    if(room!=='house'&&!list.includes(room))continue;
    if(room==='house'){const zone=document.createElement('strong');zone.textContent=name;lights.append(zone)}
+   if(name==='Garage')for(const key of bikeKeys){
+    const b=document.createElement('button');b.textContent=pinLabel(key);b.dataset.bike=key;
+    pressed(b,media.vehicleLights[key.slice(5)]);b.onclick=()=>interact(key);lights.append(b)
+   }
    for(const key of keys){
     if(key==='tree'&&!holiday)continue;
     const f=scene.userData.fixtures[key],b=document.createElement('button');b.textContent=f.title;b.dataset.lamp=key;
@@ -372,7 +427,7 @@ function setTV(d){
  labels();queue()
 }
 function scan(){
- if(!media)return readPaper(1);
+ if(!media)return go('study');
  if(media.scanStart!==null)return pause(!paused);
  paused=false;media.scanStart=clock;media.ended=false;
  scene.userData.focus(room,holiday,targetCamera()[3]);media.tick(clock);labels();queue()
@@ -380,12 +435,12 @@ function scan(){
 function labels(){
  q('#jump').hidden=room!=='house';
  q('#turn').hidden=!real||!['house','living','garage','study'].includes(room);
- q('#article').hidden=room!=='umi'&&room!=='ct';
- q('#article').setAttribute('aria-label',room==='umi'?'Read CodeScaff':'Read MedBOE');
+ q('#article').hidden=room!=='umi';
+ q('#article').setAttribute('aria-label','Read CodeScaff');
  q('#back').hidden=room==='house';q('#holiday').hidden=['garage','bikes','race','study','desk','umi','cinema','fireside','kit','records','ct','prints'].includes(room);
  for(const b of menu.children)pressed(b,b.dataset.key===room);
  pressed(q('#holiday'),holiday);
- icon('theme',day?'moon':'sun',day?'Switch to night':'Switch to daylight');
+ showPins();
  const ready=real&&room==='ct'&&media.scanStart===null;
  q('#motion').hidden=!real||(!media.active&&!ready);icon('motion',paused||ready?'play':'pause',ready?'Move scanner bed':paused?'Play animation':'Pause animation');
  q('#lamp').hidden=!real||room==='records';if(!real)showLights(false);
@@ -393,15 +448,16 @@ function labels(){
  q('#tv').hidden=room!=='cinema';q('#tv').setAttribute('aria-label',tvDay?'Show the night train':'Show the day train');
  document.documentElement.classList.toggle('day',!!day);
  for(const b of all('button.ico'))b.title=b.getAttribute('aria-label')||'';
- stage.setAttribute('aria-label',views[room]+(day?' in daylight':' at dusk')+(real?'. Interactive 3D view. Drag to rotate. Scroll to zoom.':'. Choose a view from Views.'))
+ stage.setAttribute('aria-label',views[room]+(' · '+skyState.label)+(real?'. Interactive 3D view. Drag to rotate. Scroll to zoom.':'. Choose a view from Views.'))
 }
 function stillView(){
  document.body.classList.add('preview');
  const key=room+(room==='cinema'?tvDay:day)+(!holiday&&['house','living','hearth','zeno','reading','fireside','cinema','chairs'].includes(room)?'p':'');
- if(still.dataset.key!==key){still.src=window.stills[key];still.dataset.key=key}
- still.alt=views[room]+(day?' in daylight':' at dusk');still.hidden=false;still.style.transform='scale('+zoom+')'
+ if(still.dataset.key!==key){still.src=window.stills[key]+'?v=sydney29';still.dataset.key=key}
+ still.alt=views[room]+(' · '+skyState.label);still.hidden=false;still.style.transform='scale('+zoom+')';tintStill()
 }
 function fallback(e){
+ readyView();if(pins)pins.hidden=true;
  stage.removeAttribute('aria-busy');
  if(failed&&!renderer)return;
  failed=true;real=false;
@@ -444,7 +500,7 @@ function prepareLayer(){
  const restore=scene.userData.separate();
  const visible=scene.children.map(c=>c.visible);
  try{
-  for(let i=1;i<visible.length;i++)scene.children[i].visible=false;
+  for(let i=1;i<visible.length;i++)if(!scene.children[i].userData.vehicleGlow)scene.children[i].visible=false;
   renderer.setRenderTarget(plate);
   const gl=renderer.getContext?.();
   if(gl&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('No depth buffer');
@@ -492,7 +548,8 @@ function draw(){
   }
  }else redraw();
  if(failed){fallback();return}
- still.hidden=true;document.body.classList.remove('preview');if(move)queue();else animate()
+ positionPins();readyView();
+  still.hidden=true;document.body.classList.remove('preview');if(move)queue();else animate()
  }catch(e){fallback(e)}
 }
 function queue(){if(!raf)raf=requestAnimationFrame(draw)}
@@ -505,7 +562,8 @@ function frame(t){
  if(!raf&&cam&&!drag&&!touches.size&&t-last>=(media.motion?31:48)){
   clock+=Math.min(.12,(t-(last||t))/1000);last=t;
   try{
-   media.tick(clock);
+   const greeting=media.zenoStart;
+   media.tick(clock);if(greeting!==null&&media.zenoStart===null)positionPins();
    if(media.ended){
     media.ended=false;scene.userData.focus(room,holiday,targetCamera()[3]);labels();queue();return
    }
@@ -518,9 +576,29 @@ function frame(t){
  animate()
 }
 document.addEventListener('visibilitychange',animate);
-function updateLight(){if(scene)scene.userData.light(day,1-day,1-day,1-day,holiday?1-day:0,1,1)}
+function updateLight(){
+ if(!scene)return;
+ const s=skyState,d=s.brightness;
+ scene.userData.sydneySky(s.a,s.b,s.mix);
+ scene.userData.light(d,1-d,1-d,1-d,holiday?1-d:0,1,1)
+}
+// The stills use a window mask from the same depth buffer as the scene.
+// Tint only the visible panes, preserving the furniture and decorations.
+function tintStill(){
+ const pane=q('#sky-still');if(!pane)return;
+ pane.hidden=!['house','living','hearth','reading'].includes(room);
+ if(pane.hidden)return;
+ const mask='url("assets/'+room+'8'+(holiday?'':'p')+'.png")';
+ pane.style.maskImage=mask;pane.style.webkitMaskImage=mask;
+ pane.style.transform=still.style.transform;
+ const tints=[[0,0,0,1],[247,172,148,.36],[168,218,251,.12],[255,255,255,0],[249,167,69,.15],[255,121,48,.31],[69,72,151,.09],[3,9,25,.69]];
+ const {a,b,mix}=skyState;
+ const c=tints[a].map((v,i)=>v+(tints[b][i]-v)*mix);
+ pane.style.backgroundColor='rgba('+c.join(',')+')'
+}
+
 function reset(){angle=0;tilt=0;zoom=1;glide(455)}
-q('#article').onclick=()=>readPaper(room==='umi'?2:1);
+q('#article').onclick=()=>readPaper(2);
 q('#turn').onclick=()=>{
  const az=targetCamera()[3],p=S.tours[room];
  const next=az>25?-32:az< -8?0:36;
@@ -529,6 +607,8 @@ q('#turn').onclick=()=>{
 function go(k){
  showMenu(false);
  showLights(false);
+ if(real&&(k==='arm'||k==='greet'||k==='look'||k?.startsWith('bike-')))return interact(k);
+ if(!real&&k==='arm')return readPaper(2);
  if(k==='scan')return scan();
  if(k==='action')return !real?(room==='umi'?readPaper(2):back()):pause(!paused);
  if(k==='music')return toggleRecord();
@@ -542,6 +622,7 @@ function go(k){
   media.travel=0;media.scanStart=null;media.ended=true;scene.userData.pose(clock,media.dance,media.pick);media.ended=false
  }
  room=k;
+ if(k==='zeno'&&media&&!paused&&!routing&&previous!=='zeno')media.greetZeno(clock);
  if(!dialog.open)writeRoute(k==='house'?'':k);
  stage.removeAttribute('title');
  if(k==='ct'&&media&&!paused&&previous!==k){media.scanStart=clock;media.ended=false}
@@ -556,7 +637,142 @@ q('#lamp').onclick=()=>showLights(lights.hidden);
 q('#music').onclick=toggleRecord;
 q('#tv').onclick=()=>setTV(1-tvDay);
 q('#holiday').onclick=()=>{holiday=!holiday;if(scene)scene.userData.focus(room,holiday);labels();updateLight();queue()};
-q('#theme').onclick=()=>{day=1-day;setTV(day);updateLight()};
+// Each pin is a real keyboard button anchored to a point in the same world as the camera.
+const bikes={
+ z900:['Z900',[7.801,1.366,1.623]],z500:['Z500',[10.214,1.351,1.952]],like:['Like 125',[12.403,1.72,2.165]]
+};
+const anchors={
+ prints:[6.035,8.18,-4.69],paper0:[4.175,7.55,-4.7],paper1:[6.035,7.55,-4.7],paper2:[7.895,7.55,-4.7],
+ desk:[6.7,5.9,-3.15],ct:[1.3,6,-1.15],scan:[1.42,5.53,.12],umi:[11.57,6.27,-.73],arm:[12.47,5.88,-.24],
+ zeno:[-5.52,2.5,4.3],greet:[-5.42,1.76,4.4],look:[-4.62,2.32,4.36],cinema:[-12.56,2,.99],tvSwitch:[-12.23,1.03,1.97],
+ hearth:[-5.64,1,-3.77],fireside:[-5.65,.88,-3.71],chairs:[-8.46,.93,2.01],reading:[-10.93,4.12,-4.50],
+ records:[-12.99,.93,-2.47],music:[-13,.89,-2.19],bikes:[9.37,1.57,1.2],race:[2.78,1.05,2.26],kit:[12.16,2.37,-2.17]
+};
+const bikeKeys=Object.keys(bikes).map(id=>'bike-'+id);
+const pinSets={
+ house:['prints','zeno','bikes','ct','umi','cinema','race','light-globeB','hearth'],
+ study:['paper0','paper1','paper2','ct','umi','light-table','light-scanner','light-robotLamp','light-book'],
+ desk:['paper0','paper1','paper2','light-table','light-book'],prints:['paper0','paper1','paper2'],
+ living:['zeno','cinema','hearth','light-globeB','light-tree','light-floor','reading','records','chairs','light-mantel'],
+ garage:[...bikeKeys,'race','kit','light-tools','light-helmets','light-ceiling'],
+ bikes:bikeKeys,race:['light-tools'],kit:['light-jacket'],reading:['light-globeC','light-globeA','light-globeB'],
+ umi:['arm'],zeno:['greet','look'],ct:['scan'],cinema:['tvSwitch','records'],records:['music'],
+ hearth:['fireside','light-tree','light-mantel'],chairs:['light-floor','light-tree'],fireside:[]
+};
+const pins=q('#pins'),pointsButton=q('#points'),pinNodes=new Map();
+let hints=true,pinRoom='',armHold=null,armShift=0;
+function pinLabel(key){
+ if(key.startsWith('bike-'))return bikes[key.slice(5)][0]+' lights';
+ if(key.startsWith('light-'))return scene.userData.fixtures[key.slice(6)].title;
+ return ({prints:'Open paper wall',paper0:'Energies · 2022',paper1:'Scientific Reports · 2025',paper2:'CodeScaff · 2026',
+  ct:'See the CT scanner',umi:'See the robot arm',zeno:'Say hello to Zeno',greet:'Wave and dance',bikes:'Motorcycle lights',
+  look:'Look around',scan:media.scanStart===null?'Move scanner bed':paused?'Resume scan':'Pause scan',
+  arm:paused||armHold!==null?'Start the robot arm':'Pause the robot arm',music:spinning?'Stop Last Ferry':'Play Last Ferry',
+  tvSwitch:tvDay?'Show the night train':'Show the day train'})[key]||views[key]
+}
+function interact(key){
+ if(key.startsWith('bike-')){
+  const enabled=media.toggleVehicle(key.slice(5));
+  const b=lights.querySelector('[data-bike="'+key+'"]');
+  if(b)pressed(b,enabled);
+  queue();return
+ }
+ if(key==='greet'||key==='look'){
+  if(!media)return;
+  if(key==='look')media.lookAround(clock);else media.greetZeno(clock);
+  if(paused)paused=false;
+  media.tick(clock);labels();queue();return
+ }
+ if(key==='arm'){
+  if(!media)return;
+  if(paused||armHold!==null){
+   if(armHold!==null)armShift+=clock-armHold;
+   armHold=null;paused=false
+  }else armHold=clock;
+  media.armClock=armHold===null?null:clock-armShift;media.armShift=armShift;
+  media.tick(clock,paused);labels();queue();return
+ }
+ go(key)
+}
+function positionPins(){
+ if(!pins||!real||!cam)return;
+ const w=stage.clientWidth,h=stage.clientHeight;
+ pins.hidden=!hints||!!move||!!drag||touches.size>1;
+ if(pins.hidden)return;
+ const nextRoom=pinRoom!==room;
+ if(nextRoom){pins.replaceChildren();pinNodes.clear();pinRoom=room}
+ const used=[],p=new T.Vector3(),gap=w<610?38:35;
+ for(const key of pinSets[room]||[]){
+  const vehicle=key.startsWith('bike-')?key.slice(5):'';
+  const lamp=key.startsWith('light-')?scene.userData.fixtures[key.slice(6)]:null;
+  const point=vehicle?bikes[vehicle][1]:lamp?lamp.spots[Math.floor(lamp.spots.length/2)]:anchors[key];
+  if(!point)continue;
+  p.fromArray(point).project(cam);
+  const x=(p.x+1)*w/2-(key==='zeno'&&w<620?8:0),y=(1-p.y)*h/2-(vehicle?(room==='bikes'?27:16):0);
+  let b=pinNodes.get(key);
+  const covered=x<16||x>w-16||y<16||y>h-16||p.z< -1||p.z>1||
+    (key==='light-tree'&&!holiday)||(key==='cinema'&&atCamera[3]< -5)||
+    ((key==='greet'||key==='look')&&media.zenoStart!==null&&!paused)||
+    (room==='house'&&w<560&&['race','light-globeB','hearth'].includes(key))||
+    used.some(a=>(a[0]-x)**2+(a[1]-y)**2<gap*gap);
+  if(covered){if(b)b.hidden=true;continue}
+  used.push([x,y]);
+  if(!b){
+   b=document.createElement('button');b.type='button';b.className='pin';b.dataset.pin=key;
+   const label=document.createElement('span');label.setAttribute('aria-hidden','true');b.append(label);
+   if(nextRoom)b.classList.add('arrive');
+   b.addEventListener('animationend',()=>b.classList.remove('arrive'));
+   for(const event of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])
+    b.addEventListener(event,e=>e.stopPropagation());
+   b.onclick=e=>{e?.stopPropagation();interact(key)};
+   pinNodes.set(key,b);pins.append(b)
+  }
+  b.hidden=false;
+  const label=pinLabel(key);
+  b.firstChild.textContent=label;b.setAttribute('aria-label',label);
+  if(vehicle)pressed(b,media.vehicleLights[vehicle]);
+  if(lamp)pressed(b,day?lamp.day:lamp.night);
+  if(key==='music')pressed(b,spinning);
+  b.style.left=x+'px';b.style.top=y+'px';
+  b.dataset.side=x<105?'left':x>w-105?'right':'center';
+  if(y<60)b.dataset.below='';else delete b.dataset.below
+ }
+}
+function showPins(){
+ if(!pointsButton)return;
+ pointsButton.hidden=!real||!pinSets[room]?.length;
+ pressed(pointsButton,hints);
+ const label=hints?'Hide interactive points':'Show interactive points';
+ pointsButton.setAttribute('aria-label',label);pointsButton.title=label
+}
+if(pointsButton){
+ pointsButton.onclick=()=>{hints=!hints;showPins();positionPins()};
+ showPins()
+}
+function readyView(){
+ const el=q('#loader');if(!el||el.dataset.done)return;
+ el.dataset.done='1';el.style.opacity='0';el.setAttribute('aria-hidden','true');
+ setTimeout(()=>el.remove(),240)
+}
+
+function syncSydney(){
+ const prevDay=day,old=skyState;
+ skyState=window.SydneySun.at();
+ day=Number(skyState.brightness>=.5);
+ if(old.a===skyState.a&&old.mix===skyState.mix)return;
+ updateLight();
+ if(prevDay!==day&&!lights.hidden)for(const b of lights.querySelectorAll('[data-lamp]')){
+  const fixture=scene.userData.fixtures[b.dataset.lamp];pressed(b,day?fixture.day:fixture.night)
+ }
+ if(day!==prevDay)setTV(day);
+ else{if(old.key!==skyState.key)labels();queue()}
+}
+function checkSydney(){if(!document.hidden)syncSydney()}
+document.addEventListener('visibilitychange',checkSydney);
+window.addEventListener('pageshow',checkSydney);
+setInterval(checkSydney,30000);
+syncSydney();
+
 q('#plus').onclick=()=>magnify(1.23);q('#minus').onclick=()=>magnify(1/1.23);q('#reset').onclick=reset;
 function pause(v){paused=v;labels();if(media)media.tick(clock,paused);queue()}
 q('#motion').onclick=()=>room==='ct'?scan():pause(!paused);motion.addEventListener?.('change',e=>pause(e.matches));
@@ -567,15 +783,20 @@ function posterHit(x,y){
  const u=(x-r.left-r.width/2)/w+.5,v=(y-r.top-r.height/2)/h+.5;
  if(u<0||v<0||u>1||v>1)return null;
  if(room==='house')return u<.46?'living':v<.60?'study':'garage';
+ // Orthographic projections of the three frames in the static study views.
+ const wall=({study:[.3917,.10225,.044,.31,.0098,.114],desk:[.2973,.1902,.082,.2514,.0071,.175],prints:[.2048,.2947,.127,.498,0,.338]})[room];
+ if(wall){
+  const [x,dx,w,y,dy,h]=wall,i=Math.round((u-x)/dx);
+  if(i>=0&&i<3&&Math.abs(u-x-i*dx)<w&&Math.abs(v-y-i*dy)<h)return 'paper'+i
+ }
  if(room==='study'){
-  if(u>.335&&u<.65&&v>.18&&v<.45)return 'paper'+Math.floor((u-.335)/.105);
   return u<.30?'ct':u>.655?'umi':'desk'
  }
- if(room==='prints')return 'paper'+Math.floor(clamp(u,0,.999)*3);
+ if(room==='prints')return 'study';
  if(room==='living')return u<.25?'cinema':u>.68&&v>.57?'zeno':v<.54?'reading':'hearth';
  if(room==='garage')return u>.76&&v<.52?'kit':u<.39?'race':'bikes';
  if(room==='cinema')return u>.86?'records':'tvSwitch';
- return ({records:'music',ct:'paper1',umi:'paper2',desk:'prints',hearth:'fireside'})[room]||group(room)
+ return ({records:'music',ct:'study',umi:'paper2',desk:'prints',hearth:'fireside'})[room]||group(room)
 }
 const selectAt=(x,y)=>{
  if(!real||!cam)return posterHit(x,y);
@@ -585,6 +806,8 @@ const selectAt=(x,y)=>{
  if(!hit)return room!=='house'?group(room):null;
  const id=hit.object.userData.parts[hit.faceIndex],p=hit.point;
  if(id>=42&&id<=44)return 'paper'+(id-42);
+  const bike=({7:'z900',16:'z500',17:'like'})[id];
+  if(bike&&(room==='bikes'||p.distanceTo(new T.Vector3(...bikes[bike][1]))<.38))return 'bike-'+bike;
  if(room==='records')return id===41?'music':'living';
  if(room==='ct'&&id===2)return 'scan';
  if(id===41)return 'records';
@@ -604,8 +827,8 @@ const selectAt=(x,y)=>{
  }
  if(nearest)return 'light-'+nearest;
  if(room==='cinema'&&[27,28,29].includes(id))return 'tvSwitch';
- if(room==='zeno'&&id===15)return 'action';
- if(room==='umi'&&id===1)return 'action';
+ if(room==='zeno'&&id===15)return p.y>2.13?'look':'greet';
+ if(room==='umi'&&id===1)return 'arm';
  if((id===2||id===3)&&p.x<3.18&&p.y>4.45)return room==='ct'?'scan':'ct';
  if(id===5&&p.x>10.98&&p.z< -1.38&&room!=='kit')return 'kit';
  if(room==='prints')return 'study';
@@ -668,7 +891,7 @@ stage.addEventListener('pointermove',e=>{
  }else if(real&&e.pointerType==='mouse'&&performance.now()-lastHover>72){
   lastHover=performance.now();const key=selectAt(e.clientX,e.clientY);
   stage.style.cursor=key?'pointer':'grab';const item=key?.startsWith('light-')?scene.userData.fixtures[key.slice(6)].title:'';
-  const label=({paper0:'Scientific Reports',paper1:'MedBOE',paper2:'CodeScaff',music:spinning?'Stop Last Ferry':'Play Last Ferry',tvSwitch:'Switch TV scene',scan:media.scanStart===null?'Move the scanner bed':paused?'Resume':'Pause',action:paused?'Resume':'Pause'})[key]||item;
+  const label=key&&(key.startsWith('bike-')||key==='greet'||key==='look'||key==='arm')?pinLabel(key):({paper0:'Energies',paper1:'Scientific Reports',paper2:'CodeScaff',music:spinning?'Stop Last Ferry':'Play Last Ferry',tvSwitch:'Switch TV scene',scan:media.scanStart===null?'Move the scanner bed':paused?'Resume':'Pause',action:paused?'Resume':'Pause'})[key]||item;
   if(label)stage.title=label;else stage.removeAttribute('title')
  }
 });
@@ -676,7 +899,7 @@ stage.addEventListener('pointerup',e=>{
  touches.delete(e.pointerId);if(!drag||e.pointerId!==drag.id){queue();return}
  const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7;
  drag=null;stage.style.cursor=real?'grab':'pointer';
- if(!tap)queue();
+ if(!tap){queue();return}if(real)positionPins();
  if(tap){let k=selectAt(e.clientX,e.clientY);if(k)go(k);else if(!real)showMenu(true)}
 });
 stage.onlostpointercapture=stage.onpointercancel=e=>{touches.delete(e.pointerId);if(drag&&drag.id===e.pointerId){drag=null;queue()}};
@@ -705,12 +928,14 @@ async function texture(name){
  if(window.loadPrint)delete window.assets[name];
  const tex=new T.Texture(image);tex.flipY=false;tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;tex.generateMipmaps=name!=='night'&&name!=='day';if(tex.generateMipmaps){tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=4}tex.needsUpdate=true;return tex
 }
+if(q('#theme'))q('#theme').hidden=true;
 labels();stillView();openRoute();
+const watchdog=setTimeout(readyView,12000);
 function waitForView(){return dialog.open?new Promise(resolve=>dialog.addEventListener('close',()=>resolve(),{once:true})):Promise.resolve()}
 requestAnimationFrame(()=>requestAnimationFrame(async()=>{
  try{
   if(window.loadLoft){
-   if(dialog.open)await waitForView();
+   if(dialog.open){readyView();await waitForView()}
    stage.setAttribute('aria-busy','true');
    await window.loadLoft();T=window.THREE;S=window.Studio;
   }
@@ -720,6 +945,7 @@ requestAnimationFrame(()=>requestAnimationFrame(async()=>{
   const [land,firstFilm,prints]=await Promise.all([texture('land'),film(tvDay),texture('prints')]);
   if(dialog.open)await waitForView();
   if(!loadedFilms[tvDay])await film(tvDay);
+  await new Promise(done=>requestAnimationFrame(done));
   scene=S.makeLab(T);media=scene.userData.media;media.assets(land,loadedFilms[0]||firstFilm,loadedFilms[1]||firstFilm,prints);media.setTV(tvDay);
   media.disc=spinning;if(room==='ct'&&!paused)media.scanStart=clock;
   scene.userData.focus(room,holiday);media.tick(clock,paused);updateLight();

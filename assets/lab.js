@@ -20,6 +20,11 @@ function source(T){
   const p=new Float32Array(VCOUNT*3),n=new Float32Array(VCOUNT*3),rgb=new Float32Array(VCOUNT*3),ix=new Uint32Array(FCOUNT*3),
     emission=new Float32Array(VCOUNT),tags=new Uint8Array(FCOUNT),parts=new Uint8Array(VCOUNT),kinds=new Uint8Array(VCOUNT);
   let kind=0,usedVertices=0,usedFaces=0;
+  const vehicleRanges=[];
+  function lensRange(id,head,start){
+   vehicleRanges.push({id,head,start,end:usedVertices});
+   for(let i=start;i<usedVertices;i++)emission[i]=0
+  }
   let seed=92301, group=new T.Matrix4(),tag=0;
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   // Local transforms allow the scanner, robot links and furniture to be authored in any orientation.
@@ -797,7 +802,7 @@ function source(T){
     formed(seat,[[-1.214,1.417,1.453,.121],[-1.14,1.406,1.486,.144],[-.909,1.359,1.443,.183],[-.768,1.336,1.389,.185],[-.695,1.291,1.349,.15]],.68);
     formed(seat,[[-.793,1.256,1.379,.132],[-.696,1.211,1.358,.201],[-.561,1.139,1.253,.207],[-.442,1.121,1.222,.191],[-.284,1.143,1.225,.165],[-.11,1.155,1.274,.142]],.63);
     finish(0);
-    box(0xff3424,-1.278,1.389,0,.027,.047,.223,.012,[0,0,.21],.94);
+    {const firstLens=usedVertices;box(0xff3424,-1.278,1.389,0,.027,.047,.223,.012,[0,0,.21],.94);lensRange("z900",false,firstLens)}
     link(carbon,[-1.066,1.297,0],[-1.376,1.113,0],.039,.02);
     box(carbon,-1.389,1.075,0,.032,.172,.304,.011,[0,0,-.446]);
     box(ali,-1.413,1.078,0,.007,.124,.262,0,[0,0,-.446]);
@@ -881,9 +886,11 @@ function source(T){
       finish(8);
       const lens=(c,pts,offset,light)=>F(c,pts.map(([z,y])=>[1.099-.378*z+offset,y,z]),[1,0,s*.4],light);
       lens(blackhole,[[0,1.028],[0,1.189],[.218,1.248],[.218,1.112],[.142,1.048]],0,0);
-      lens(0x85b7ce,[[.021,1.062],[.021,1.151],[.193,1.2],[.167,1.12],[.085,1.062]],.004,.44);
+      {const firstLens=usedVertices;
+lens(0x85b7ce,[[.021,1.062],[.021,1.151],[.193,1.2],[.167,1.12],[.085,1.062]],.004,.44);
       lens(led,[[.026,1.086],[.026,1.141],[.149,1.16],[.111,1.111]],.009,1.02);
       lens(led,[[.02,1.161],[.03,1.184],[.212,1.236],[.188,1.206]],.009,1.08);
+    lensRange("z900",true,firstLens)}
       finish(0);
       F(graphite,[[1.017,1.248,.218],[1.099,1.189,0],[.843,1.463,0],[.827,1.445,.165]],[1,.51,s*.12]);
       F(0x142235,[[1.028,1.296,0],[.999,1.309,.168],[.827,1.495,.156],[.828,1.508,0]],[1,.65,s*.13]);
@@ -1240,7 +1247,7 @@ function source(T){
     finish(7);
     formed(seat,[[-1.151,1.339,1.373,.112],[-1.063,1.336,1.414,.145],[-.853,1.305,1.389,.174],[-.717,1.241,1.339,.171],[-.689,1.223,1.299,.15]],.62);
     formed(0x262933,[[-.733,1.196,1.318,.153],[-.629,1.126,1.25,.187],[-.486,1.069,1.178,.196],[-.323,1.075,1.164,.168],[-.193,1.096,1.204,.127],[-.133,1.151,1.233,.112]],.7);
-    box(0xf7382b,-1.231,1.327,0,.035,.049,.184,.014,[0,0,.381],.86);
+    {const firstLens=usedVertices;box(0xf7382b,-1.231,1.327,0,.035,.049,.184,.014,[0,0,.381],.86);lensRange("z500",false,firstLens)}
     link(carbon,[-1.073,1.23,0],[-1.389,.997,0],.036,.019,0,10);
     box(carbon,-1.409,.961,0,.031,.205,.286,.013,[0,0,-.521]);
     box(ali,-1.432,.974,0,.006,.171,.249,0,[0,0,-.521]);
@@ -1333,11 +1340,13 @@ function source(T){
       const bezel=(c,pts,d,g)=>F(c,pts.map(([z,y])=>[1.052-.45*z+d,y,z]),[1,0,.44*s],g);
       finish(8);
       bezel(blackhole,[[0,1.009],[0,1.202],[.209,1.234],[.177,1.109],[.087,1.041]],0,0);
-      bezel(0x9edaff,[[.043,1.111],[.047,1.161],[.178,1.192],[.139,1.126]],.006,.48);
+      {const firstLens=usedVertices;
+bezel(0x9edaff,[[.043,1.111],[.047,1.161],[.178,1.192],[.139,1.126]],.006,.48);
       bezel(led,[[.063,1.126],[.069,1.157],[.157,1.174],[.134,1.138]],.009,1.08);
       bezel(led,[[.016,1.175],[.018,1.19],[.193,1.225],[.158,1.202]],.009,.96);
       bezel(0xa5dfff,[[0,1.037],[0,1.093],[.073,1.092],[.046,1.047]],.007,.69);
       bezel(led,[[0,1.048],[0,1.083],[.056,1.081],[.037,1.056]],.009,1.07);
+    lensRange("z500",true,firstLens)}
       finish(0);
       F(paint,[[.958,1.234,.209],[1.052,1.202,0],[.804,1.44,0],[.789,1.397,.132]],[1,.67,s*.18]);
       F(0x101926,[[1.025,1.249,0],[.968,1.27,.157],[.778,1.463,.135],[.78,1.481,0]],[1,.69,s*.22]);
@@ -1567,11 +1576,13 @@ function source(T){
  kind=5;
  strip(0xc2c7cb,[[143,365,378,.089],[149,349,385,.151],[162,332,377,.21],[185,322,353,.246],[199,325,332,.214]],0,.706);
  kind=8;
- strip(0xb61820,[[139,368,375,.096],[145,357,382,.137],[157,336,374,.207],[172,326,355,.224],[187,325,335,.239],[191,327,330,.223]],0,.712);
+ {const firstLens=usedVertices;
+strip(0xb61820,[[139,368,375,.096],[145,357,382,.137],[157,336,374,.207],[172,326,355,.224],[187,325,335,.239],[191,327,330,.223]],0,.712);
  for(let s of both){
    edge(0xdf3635,[[149,374,.163*s],[159,358,.212*s],[172,338,.234*s],[186,329,.237*s]],.013,12);
    edge(0xff9892,[[153,370,.179*s],[162,356,.218*s],[178,334,.236*s]],.0038,9)
  }
+    lensRange("like",false,firstLens)}
   kind=6;
   for(let s of both){
   local(X(698),Y(352,698),.34*s,s*.482,()=>{
@@ -1642,7 +1653,8 @@ function source(T){
  body(P,[[.85,1.505,.148,.195],[.866,1.505,.147,.193],[.882,1.505,.132,.177]],.789,false,0,36);
  body(0x525a62,[[.865,1.505,.136,.18],[.883,1.505,.132,.173],[.887,1.505,.123,.167]],.8,false,0,36);
  kind=8;
- body(0xb7c6d2,[[.885,1.505,.121,.166],[.89,1.505,.119,.164],[.895,1.505,.107,.149],[.899,1.505,.079,.116],[.903,1.505,.013,.021]],.817,false,0,36,2,.184);
+ {const firstLens=usedVertices;
+body(0xb7c6d2,[[.885,1.505,.121,.166],[.89,1.505,.119,.164],[.895,1.505,.107,.149],[.899,1.505,.079,.116],[.903,1.505,.013,.021]],.817,false,0,36,2,.184);
  function reflector(col,w,h,t,x){
   add(new T.TorusGeometry(1,t/h,6,32).scale(w,h,h).rotateY(PI/2),col,x,1.504,0,null,.176)
  }
@@ -1656,6 +1668,7 @@ function source(T){
  }
  orb(0x667581,.905,1.505,0,.012,.033,.041,null,.06,16);
  orb(0xffffff,.912,1.506,0,.009,.023,.033,null,.59,12);
+    lensRange("like",true,firstLens)}
  for(let s of both){
    kind=7;link(B,[.679,1.498,.291*s],[.598,1.47,.539*s],.032,.029,0,12);
    link(D,[.678,1.501,.307*s],[.66,1.492,.361*s],.048,.042,0,10);
@@ -2687,7 +2700,11 @@ endRig();beginRig('zeno',{part:'hand',s,shoulder,elbow,wrist},group);
         kind=7;
         box(carbon,0,.083,0,.156,.085,.099,.023);
         box(obsidian,0,.132,0,.149,.023,.084,.009);
+        const palm=openRig.frame;
         for(let j of pair){
+          endRig();
+          const hinge=palm.clone().invert().multiply(group).multiply(new T.Matrix4().makeTranslation(.043*j,.132,0));
+          beginRig('zeno',{part:'hand',s,shoulder,elbow,wrist,j,hinge,back:hinge.clone().invert()},palm);
           kind=5;
           link(metal,[.043*j,.132,0],[.074*j,.171,0],.019,.018,0,12);
           link(shade,[.025*j,.132,0],[.051*j,.172,0],.009,.008,0,8);
@@ -2698,6 +2715,7 @@ endRig();beginRig('zeno',{part:'hand',s,shoulder,elbow,wrist},group);
           for(let i=1;i<=4;i++)box(gasket,(.035+i*.0025)*j,d-.012*i,0,.006,.006,.041);
           kind=5;front(metal,.071*j,.181,.031,.012,.006,0,10)
         }
+        endRig();beginRig('zeno',{part:'hand',s,shoulder,elbow,wrist},palm);
         optic(0,.084,.053,.026)
       })
       endRig();
@@ -4916,7 +4934,7 @@ local(11.753,4.682,-.984,-.139,()=>{
 },1);
 
  if(usedVertices!==VCOUNT||usedFaces!==FCOUNT)throw Error('Scene version mismatch '+usedVertices+' '+usedFaces);
- return {p,n,rgb,emission,ix,tags,parts,lamps,kinds,rigs,portals};
+ return {p,n,rgb,emission,ix,tags,parts,lamps,kinds,rigs,portals,vehicleRanges};
 }
 const tours={
  house:[.261,5.526,-.326,10.15,13.18,32.361,17.857],
@@ -5002,11 +5020,61 @@ function surface(T,geo,p,kinds){
  geo.setAttribute('coat',new T.BufferAttribute(coat,1));
  const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
  mat.userData.swatch=tex;
- mat.userData.exposure={vista:{value:null},prints:{value:null},film:{value:null},daytime:{value:0},frameNo:{value:0},pulse:{value:0}};
+ mat.userData.exposure={vista:{value:null},prints:{value:null},film:{value:null},daytime:{value:0},solarFrame:{value:new T.Vector3(6,7,0)},frameNo:{value:0},pulse:{value:0}};
  mat.onBeforeCompile=shader=>{
   shader.uniforms.swatch={value:tex};Object.assign(shader.uniforms,mat.userData.exposure);
   shader.vertexShader='varying vec3 vXY; attribute vec4 surfaceUV; attribute float coat; varying vec4 vPolish; varying vec4 vSurface;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvXY=position;vSurface=surfaceUV; vPolish=vec4(normalMatrix*normal,coat);');
-  shader.fragmentShader='varying vec3 vXY;uniform sampler2D prints;uniform sampler2D vista;uniform sampler2D film;uniform float daytime,frameNo,pulse; uniform sampler2D swatch; varying vec4 vSurface; varying vec4 vPolish;\n'+shader.fragmentShader.replace('#include <color_fragment>',
+  shader.fragmentShader=`
+uniform vec3 solarFrame;
+
+// Both views are aligned to the same quay. Grade the two exposures in
+// display space, then blend at fixed UVs to avoid panning the skyline.
+vec3 harbour(float k, vec2 uv, vec3 sunlit, vec3 twilight){
+ if(k<.5) return vec3(0.);
+ float h=uv.y;
+ float haze=exp(-5.2*abs(h-.372));
+ float cloud=smoothstep(.50, .82, sunlit.r)*smoothstep(.40,.55,h);
+ float clearSky=smoothstep(.24,.43,sunlit.r)*smoothstep(.23,.4,sunlit.g);
+ float water=1.-smoothstep(.286,.315,h);
+ float white=smoothstep(.55,.9,sunlit.r);
+ if(k<1.5 || (k>4.5 && k<5.5)){
+  bool east=k<1.5;
+  vec3 low=east?vec3(1.,.709,.62):vec3(1.,.525,.265);
+  vec3 high=east?vec3(.325,.418,.692):vec3(.204,.294,.553);
+  float v=smoothstep(.38,.94,h);
+  vec3 air=mix(low,high,pow(v,.69));
+  float mx=east?.259:.764;
+  vec2 p=(uv-vec2(mx,east?.487:.469))*vec2(.8,1.);
+  float dist=length(p);
+  vec3 gold=east?vec3(1.,.788,.568):vec3(1.,.644,.292);
+  float graze=exp(-abs(uv.x-mx)*9.5);
+  float glint=water*graze*smoothstep(.32,.69,sunlit.g)*(.55+.45*twilight.r);
+  vec3 base=east?sunlit*vec3(.82,.707,.738):mix(sunlit*vec3(.947,.632,.444),twilight,.41);
+  base+=water*vec3(.092,.029,.079)+glint*gold*.98;
+  base+=white*gold*(.069+.33*graze)*haze;
+  air+=gold*(.61*exp(-dist*9.) + .86*(1.-smoothstep(.016,.018,dist)));
+  air+=cloud*(mix(vec3(.095,.073,.125),gold,.35)*.59);
+  // Separate buildings, sails and ironwork from the sky using the
+  // bright cyan of the original daylight painting behind them.
+  float openAir=smoothstep(.058,.119,sunlit.b-sunlit.r)*smoothstep(.35,.405,h);
+  openAir=max(openAir,smoothstep(.488,.509,h));
+  return mix(base,air,openAir*clearSky);
+ }
+ if(k<2.5){
+  vec3 clearMorning=sunlit*vec3(.948,1.,1.03);
+  return clearMorning+vec3(.163,.119,.039)*haze*(1.-uv.x)*clearSky;
+ }
+ if(k<3.5) return (sunlit-.5)*1.055+.526;
+ if(k<4.5){
+  float side=exp(-3.*length((uv-vec2(.842,.618))*vec2(.82,1.)));
+  return sunlit*vec3(1.04,.96,.857)+vec3(.28,.13,.046)*side*(.21+.79*clearSky)+vec3(.09,.016,.011)*haze;
+ }
+ if(k<6.5) return twilight*vec3(.987,.928,1.)+vec3(.057,.015,.016)*haze;
+ float lamps=smoothstep(.76,.97,twilight.r)*smoothstep(.48,.91,twilight.g);
+ return twilight*vec3(.183,.267,.435)+vec3(.42,.32,.136)*lamps;
+}
+
+`+'varying vec3 vXY;uniform sampler2D prints;uniform sampler2D vista;uniform sampler2D film;uniform float daytime,frameNo,pulse; uniform sampler2D swatch; varying vec4 vSurface; varying vec4 vPolish;\n'+shader.fragmentShader.replace('#include <color_fragment>',
    '#include <color_fragment>\nvec4 sampleMat=texture2D(swatch,vSurface.xy);\nfloat val=vSurface.z<.5?sampleMat.r:vSurface.z<1.5?sampleMat.g:vSurface.z<2.5?sampleMat.b:sampleMat.a;\ndiffuseColor.rgb*=max(.16,1.+(val-.5)*vSurface.w);'+
    ` 
    if(vSurface.z>5.5){
@@ -5020,16 +5088,22 @@ function surface(T,geo,p,kinds){
    }else if(vSurface.z>3.5){
     vec3 look=normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]));
     vec2 lux=clamp(vec2(.5,.422)+(vSurface.xy-.5)*vec2(.925,.839)-vec2(look.x-.21,look.y-.245)*vec2(.101,.055),vec2(.004),vec2(.996));
-    vec3 sky=texture2D(vista,vec2((lux.x+daytime)*.5,1.-lux.y)).rgb;
-    diffuseColor.rgb=pow(sky,vec3(2.18))*mix(.87,1.057,daytime)+.0035;
+    vec2 st=vec2(lux.x*.5,1.-lux.y);
+    vec3 twilight=texture2D(vista,st).rgb;
+    vec3 noonSky=texture2D(vista,st+vec2(.5,0.)).rgb;
+    vec3 beforeSky=harbour(solarFrame.x,lux,noonSky,twilight);
+    vec3 afterSky=harbour(solarFrame.y,lux,noonSky,twilight);
+    vec3 sky=mix(beforeSky,afterSky,solarFrame.z);
+    float visibleSky=mix(step(.5,solarFrame.x),step(.5,solarFrame.y),solarFrame.z);
+    diffuseColor.rgb=pow(clamp(sky,0.,1.),vec3(2.18));
     float reflection=exp(-abs(.23-lux.x+.44*lux.y)*14.)+.37*exp(-abs(.55-lux.x+.44*lux.y)*11.);
-    diffuseColor.rgb+=vec3(.024,.016,.01)*reflection;
+    diffuseColor.rgb+=vec3(.016,.011,.008)*reflection*visibleSky*(.14+.86*daytime);
    }else{
     vec3 distFire=(vXY-vec3(-5.632,.72,-3.989))*vec3(.669,.733,.558);
     float fall=max(0.,1.-dot(distFire,distFire));
     diffuseColor.rgb*=1.+vec3(1.,.71,.322)*fall*pulse;
    }
-   if(vPolish.w>0.001){
+   if(vPolish.w>0.001 && abs(vSurface.z-4.)>.1){
      vec3 N=normalize(vPolish.xyz+vec3(0.,0.,0.00001));
      vec3 ray=reflect(vec3(0.,0.,-1.),N);
      float w=1.-smoothstep(.018,.125,abs(ray.y-.39+.105*ray.x));
@@ -5136,56 +5210,68 @@ function umiPose(T,seq,t,boost=0){
 
 // Four bars at 75 bpm. The two shoulders start in different poses, so
 // calibrate the angular pitch and sweep of each forearm from its bind pose.
-function zenoPose(T,seq,t,boost){
+function zenoPose(T,seq,t,boost,start,looking){
  const {part,s,shoulder,elbow,wrist}=seq;
  const m=()=>new T.Matrix4(),Txyz=(x,y,z)=>m().makeTranslation(x,y,z);
  const around=(pivot,r)=>Txyz(...pivot).multiply(r).multiply(Txyz(-pivot[0],-pivot[1],-pivot[2]));
  const rx=v=>m().makeRotationX(v),ry=v=>m().makeRotationY(v),rz=v=>m().makeRotationZ(v);
- const beat=t/.8%16,w=Math.PI*beat,sw=Math.sin(w*.5),slow=Math.sin(w*.25);
- const ramp=(a,b)=>{let u=Math.max(0,Math.min(1,(beat-a)/(b-a)));return u*u*(3-2*u)};
- const envelope=(a,b,c,d)=>ramp(a,b)*(1-ramp(c,d));
- const dance=boost*envelope(0,1.5,14.65,16),reach=envelope(8.12,9.65,11.4,12.85);
- const greet=envelope(.3,1.2,3.76,4.68)+envelope(11.72,12.85,14.59,15.78);
- const look=.037*Math.sin(w*.25)+dance*(.159*sw+.066*Math.sin(w));
- const body=ry(look);
+ const {sin,cos,PI}=Math,dt=start==null?0:t-start;
+ const smooth=(a,b)=>{const q=Math.max(0,Math.min(1,(dt-a)/(b-a)));return q*q*q*(10+q*(6*q-15))};
+ // Let the sensor head lead each glance. The rest of the body stays in
+ // its poised idle motion, so the return to idle is continuous at 3 s.
+ const glance=looking&&part==='head';
+ const left=glance?boost*(smooth(0,.62)-smooth(.87,1.74)):0;
+ const rightLook=glance?boost*(smooth(.87,1.74)-smooth(2.17,3)):0;
+ const tip=glance?boost*(smooth(1.69,2.07)-smooth(2.11,2.65)):0;
+ if(looking)boost=0;
+ const span=(a,b,c,d)=>boost*smooth(a,b)*(1-smooth(c,d));
+ const attend=span(0,.42,5.39,6),wave=span(.1,.88,2.37,3.17);
+ const groove=span(2.22,3.15,4.63,5.3),open=span(4.55,5.12,5.28,5.98);
+ const flick=span(.58,1.02,2.17,2.73),w=(dt-.87)*2*PI/.69;
+ const beat=(dt-2.62)*PI/.52, sway=sin(beat),nod=span(.03,.25,.27,.59)+span(5.13,5.46,5.49,5.93);
+ // Only the upper assembly turns. The plinth and lift column stay planted.
+ const drift=sin(.94*t),idle=1-attend;
+ const turn=.072*idle*drift+.137*attend-.163*groove*sway+.042*wave;
+ const body=ry(turn).multiply(around([0,1.445,0],rz(.039*groove*sway).multiply(rx(.055*nod))));
  if(part==='body')return body;
  if(part==='head'){
-  const yaw=.062*Math.sin(w*.125)+dance*(.18*Math.sin(w*.5-.36)-.107*slow);
-  const tilt=.023*slow+dance*.138*Math.sin(w*.5-.22);
-  const nod=.018*Math.sin(.5*w)+dance*(.068*Math.sin(2*w-.64)-.072*reach);
-  return body.multiply(around([0,2.034,0],ry(yaw).multiply(rz(tilt)).multiply(rx(nod))));
+  const yaw=idle*(.12*sin(.91*t-.42)+.045*sin(1.52*t))+.074*attend+.275*groove*sin(beat-.39)-.83*left+.92*rightLook;
+  const tilt=.036*idle*sin(.66*t)+.18*wave+.152*groove*sin(beat-.68)-.069*open+.12*left-.17*rightLook;
+  const pitch=.026*idle*cos(1.15*t)+.182*nod-.071*attend+.089*groove*cos(beat*2-.74)-.155*left+.18*tip;
+  return body.multiply(around([0,2.034,0],ry(yaw).multiply(rz(tilt)).multiply(rx(pitch))));
  }
- const right=s===1,phase=w+(right?0:Math.PI);
- const toss=envelope(3.7,4.8,7.6,8.8);
- const lift=right?.541:.206;
- const wave=Math.sin(phase-.29),swing=Math.cos(phase);
- const high=.87+.375*reach+.17*wave+.14*toss*swing;
- const liftAngle=.046*Math.sin(w*.5)*s+dance*(high-lift);
- const pitch=.038*slow+dance*(-.305+.119*sw*s);
- const armRotation=rx(pitch).multiply(rz(s*liftAngle));
- const upper=around(shoulder,armRotation);
+ const right=s===1;
+ // In the bind pose one elbow is bent up and the other is folded down.
+ // Both move through absolute target angles to keep the links the same length.
+ const mix=(a,b,x)=>a+(b-a)*x;
+ function angle(rest,hello,dance,finish){return mix(mix(mix(rest,hello,wave),dance,groove),finish,open)}
+ const spread=angle((right?.39:.30)+.028*sin(t*1.27+s),right?1.13:.48,.92+.34*s*sway,1.39);
+ const base=Math.atan2(Math.abs(elbow[0]-shoulder[0]),shoulder[1]-elbow[1]);
+ const pitch=angle(-.081-.031*drift,right?-.25:-.16,-.32+.13*s*sin(beat-.53),-.17);
+ const arm=rx(pitch).multiply(rz(s*(spread-base)));
+ const upper=around(shoulder,arm);
  if(part==='upper')return body.multiply(upper);
  const x=wrist[0]-elbow[0],y=wrist[1]-elbow[1],z=wrist[2]-elbow[2];
  const tilt0=Math.atan2(y,z),sweep0=Math.atan2(x,Math.hypot(y,z));
- // The arms exchange the lead every beat, opening to a V in the third bar.
- const pitchTarget=1.01+.227*reach+.137*wave-toss*(.61+.48*wave);
- const sweepTarget=s*(.193+.168*reach+.114*toss)+(.442*greet+.186*toss+.105)*Math.sin(w-.46);
- const tilt=tilt0+(right?.063:.12)*Math.sin(.5*w)+dance*(pitchTarget-tilt0);
- const sweep=sweep0+(right?.136:.07)*Math.sin(w*.5)+dance*(sweepTarget-sweep0);
- // Solve the elbow in the torso frame. The inverse upper-arm rotation keeps
- // the hand on its intended arc even as the shoulder changes elevation.
+ const tilt=angle((right?-.28:-.57)+.049*cos(1.48*t+s),right?1.29:-.34,.65+.49*s*sin(beat-.66),1.13);
+ const sweep=angle(.019*s+.043*sin(1.04*t),right?.115:.13,.26*s+.31*sin(beat-.45),.44*s)
+    +(right?.50*flick*sin(w):0);
  const foreRotation=rx(-tilt).multiply(ry(sweep-sweep0)).multiply(rx(tilt0));
- const rel=armRotation.invert().multiply(foreRotation);
- const fore=upper.multiply(around(elbow,rel));
+ const fore=upper.multiply(around(elbow,arm.invert().multiply(foreRotation)));
  if(part==='fore')return body.multiply(fore);
- const roll=.104*Math.sin(w)+dance*(.27+.16*greet)*Math.sin(w-1.13);
- const curl=.064*sw+dance*(.202*Math.sin(phase-.92)+.085*reach);
- const flick=rz(-roll).multiply(rx(curl)).multiply(ry(dance*.22*Math.sin(phase-.59)));
- return body.multiply(fore).multiply(around(wrist,flick));
+ const roll=.035*idle*sin(1.59*t)+(right?-.34*flick*sin(w-.69):0)+.228*groove*sin(beat-.94);
+ const curl=.071*idle*cos(1.175*t)+.174*groove*s*cos(beat-.66)+.08*open;
+ const hand=body.multiply(fore).multiply(around(wrist,rz(roll).multiply(rx(curl)).multiply(ry(.16*s*attend))));
+ if(seq.hinge){
+  // A small double pinch at the fingertips, with fixed hinges on the palm.
+  const close=.092*(1-.81*open)+.078*groove*cos(beat*2-.31)+(right?.084*flick*cos(w):0);
+  hand.multiply(seq.hinge).multiply(rz(seq.j*close)).multiply(seq.back);
+ }
+ return hand;
 }
 
 function makeLab(T){
- const scene=new T.Scene(),{p,n,ix,rgb,emission,tags,parts,lamps,kinds,rigs,portals}=source(T);
+ const scene=new T.Scene(),{p,n,ix,rgb,emission,tags,parts,lamps,kinds,rigs,portals,vehicleRanges}=source(T);
  const baked=(typeof module==='object'?require('./light.js'):root.LabLight)||'';
  const buf=typeof atob==='function'?atob(baked):'';
  const count=emission.length,lit=buf.length>count,geo=new T.BufferGeometry(),masks=lit?visibility(buf,count,lamps.length):null;
@@ -5303,13 +5389,14 @@ if(zone){
  if(masks)masks.length=0;const seasonal=glow[4];
  for(let i=0;i<night.length;i++)night[i]+=glow[1][i]+glow[2][i]*.845+glow[3][i]+glow[5][i]+glow[6][i];
  glow.length=0;
+ scene.userData.sydneySky=(a,b,t)=>mesh.material.userData.exposure.solarFrame.value.set(a,b,t);
  scene.userData.light=(day=0,living=1-day,garage=1-day,research=1-day,court=garage,floorOn=1,deskOn=1)=>{
   mesh.material.userData.exposure.daytime.value=day;
-  const f=1-day,adj=1-day*.53,L=living*adj,G=garage*adj,R=research*adj,Yard=court*adj;
+  const f=1-day,adj=1,L=living*adj,G=garage*adj,R=research*adj,Yard=court*adj;
 offset.fill(0);
   for(const [id,f] of Object.entries(switches)){
    const factor=[0,L,G*.845,R,Yard,L*floorOn,R*deskOn][f.zone];
-   const d=(day?(f.day&&(id!=='tree'||scene.userData.festive)?.91:0):(f.night?factor:0))-factor;
+   const d=(f.night?factor:0)+(f.day&&(id!=='tree'||scene.userData.festive)?.91*day:0)-factor;
    if(!d)continue;
    for(let b=0;b<f.blocks.length;b++){
     const a=f.blocks[b],end=Math.min(4096,f.n-b*4096)*4;
@@ -5321,11 +5408,104 @@ offset.fill(0);
    let c=offset[i]+days[i]*day+night[i]*f+seasonal[i]*Yard;
    colors[i]=c<0?0:c>.675?.675+.325*(1-Math.exp(-3.08*(c-.675))):c
   }
-  B.needsUpdate=true;
+  bikeDay=day;paintVehicles(true);
  };
  // Keep the original triangle order and matching picking IDs in each cutaway.
  const full=geo.index, cuts=new Map();
  const media=scene.userData.media=makeDetails(T,scene,mesh,tags,kinds,full.array);
+ // Low beams use a broad reflected patch on the tiled floor. Only the original
+ // optics and their immediate neighbours participate, with no extra shadow maps.
+ const bikeState=media.vehicleLights={z900:false,z500:false,like:false};
+ const bikes=[
+  ['z900',7.801,1.366,1.623,.534,7],
+  ['z500',10.214,1.351,1.952,.56,16],
+  ['like',12.403,1.72,2.165,.615,17]
+ ];
+ const response=new Map(),flares=[];
+ let bikeDay=0,bikeView=true;
+ function capture(i,index,r,g,b){
+   let state=response.get(i);
+   if(!state)response.set(i,state=new Float32Array(12));
+   state[3+index*3]+=r;state[4+index*3]+=g;state[5+index*3]+=b
+ }
+ const haloPixels=new Uint8Array(64*64*4);
+ for(let i=0;i<4096;i++){
+  const d=((i%64-31.5)**2+(Math.floor(i/64)-31.5)**2)/1024;
+  const v=Math.round(255*Math.max(0,Math.exp(-4.6*d)-.011));
+  haloPixels.set([255,255,255,v],i*4)
+ }
+ const haloMap=new T.DataTexture(haloPixels,64,64);
+ haloMap.magFilter=haloMap.minFilter=T.LinearFilter;haloMap.needsUpdate=true;
+ function halo(id,x,y,z,w,h,tint,intensity){
+   const glow=new T.Sprite(new T.SpriteMaterial({map:haloMap,color:tint,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+   glow.position.set(x,y,z);glow.scale.set(w,h,1);glow.visible=false;
+   glow.userData.vehicleGlow=true;scene.add(glow);flares.push({id,glow,intensity})
+ }
+ function refreshFlares(){
+  for(const {id,glow,intensity} of flares){
+    glow.visible=bikeView&&bikeState[id];
+    glow.material.opacity=intensity*(1-.52*bikeDay)
+  }
+ }
+ function buildOptics(){
+  for(let k=0;k<3;k++){
+   const [id,x,y,z,a,tag]=bikes[k],dx=Math.cos(a),dz=Math.sin(a);
+   const warm=id==='like',tint=warm?[1,.84,.615]:[.888,.939,1];
+   const rear=new T.Box3(),vertex=new T.Vector3();
+   for(const l of vehicleRanges)if(l.id===id){
+    for(let v=l.start;v<l.end;v++){
+     const i=v*3;
+     if(l.head){
+      const power=warm?.78+.52*rgb[i]:.69+.94*rgb[i];
+      capture(i,k,power*tint[0],power*tint[1],power*tint[2])
+     }else{
+      rear.expandByPoint(vertex.fromArray(p,i));
+      capture(i,k,1.45,.031,.012)
+     }
+     // Unpowered lenses still catch highlights in the polished housing.
+     for(let c=0;c<3;c++){days[i+c]*=l.head?.34:.58;night[i+c]*=l.head?.45:.72}
+    }
+   }
+   const tail=rear.getCenter(vertex);
+   halo(id,x+.033*dx,y,z+.033*dz,.75,.56,warm?0xffe6bd:0xf5faff,.45);
+   halo(id,x+.04*dx,y,z+.04*dz,.47,.249,warm?0xfff3d1:0xe4f1ff,.49);
+   halo(id,tail.x,tail.y,tail.z,.44,.31,0xff290f,.262);
+   for(let v=0;v<count;v++){
+    const part=parts[v];if(part!==5&&part!==tag)continue;
+    const i=v*3,X=p[i],Y=p[i+1],Z=p[i+2];
+    if(part===5){
+     if(Y<-.003||Y>.048||n[i+1]<.9)continue;
+     const u=(X-x)*dx+(Z-z)*dz,lateral=(X-x)*dz-(Z-z)*dx;
+     if(u<=.12||u>3.6||Math.abs(lateral)>1.86)continue;
+     const q=(u-1.47)/1.073,w=.254+.232*u;
+     const strength=.495*Math.exp(-q*q-(lateral/w)**2)*Math.min(1,(u-.12)*1.9);
+     if(strength>.003)capture(i,k,strength*tint[0],strength*tint[1],strength*tint[2]);
+    }else{
+     const d=(X-x)**2+(Y-y)**2+(Z-z)**2;
+     const dr=(X-tail.x)**2+(Y-tail.y)**2+(Z-tail.z)**2;
+     if(d>.186&&dr>.109)continue;
+     const f=Math.max(0,1-d/.186)**3*(.07+.49*rgb[i]),r=.202*Math.max(0,1-dr/.109)**3;
+     capture(i,k,f*tint[0]+r,f*tint[1]+r*.038,f*tint[2]+r*.02)
+    }
+   }
+  }
+ }
+ buildOptics();
+ function paintVehicles(reset){
+  const [a,b,c]=[+bikeState.z900,+bikeState.z500,+bikeState.like];
+  for(const [i,s] of response){
+   for(let j=0;j<3;j++){
+    if(reset)s[j]=colors[i+j];
+    colors[i+j]=Math.min(1,s[j]+s[3+j]*a+s[6+j]*b+s[9+j]*c)
+   }
+  }
+  refreshFlares();B.needsUpdate=true
+ }
+ media.toggleVehicle=id=>{
+  if(!Object.prototype.hasOwnProperty.call(bikeState,id))return false;
+  bikeState[id]=!bikeState[id];paintVehicles(false);return bikeState[id]
+ };
+ 
  let shown='';const sides=new Uint8Array(tags.length);
  for(const [side,a,b] of portals)sides.fill(side,a,b);
  scene.userData.focus=(view,holiday=true,azimuth=tours[view]?.[3]||0)=>{
@@ -5334,6 +5514,7 @@ offset.fill(0);
   const slot=({prints:'study',ct:'study',kit:'garage',chairs:'living',reading:'hearth',fireside:'hearth',cinema:'cinema',desk:'study',umi:'study',race:'garage',bikes:'garage',zeno:'living'})[view]||view;
   const key=slot+(slot==='study'||slot==='garage'?(side===2?2:0):slot==='records'?0:side)+((slot==='study'||slot==='garage'||slot==='records'||holiday)?'+':'-');
   if(shown===key)return;
+  bikeView=slot==="garage"||slot==="house";refreshFlares();
   shown=key;
   let cut=cuts.get(key);
   if(cut){cuts.delete(key);cuts.set(key,cut)}
@@ -5375,7 +5556,7 @@ offset.fill(0);
     if(r.id==='umi'&&!media.umi||r.id==='zeno'&&!media.zeno||r.id==='bed'&&!media.scanner&&!media.ended||r.id==='vinyl'&&!media.recordView)continue;
     const m=r.id==='bed'?new T.Matrix4().makeTranslation(0,0,-media.travel):
         r.id==='vinyl'?new T.Matrix4().makeTranslation(-.124,0,0).multiply(new T.Matrix4().makeRotationY(media.spin)).multiply(new T.Matrix4().makeTranslation(.124,0,0)):
-        r.id==='umi'?umiPose(T,r.seq,t,pick):zenoPose(T,r.seq,t,dance);
+        r.id==='umi'?umiPose(T,r.seq,media.armClock??(t-(media.armShift||0)),pick):zenoPose(T,r.seq,t,dance,media.zenoStart,media.looking);
     if(typeof m==='function'){
      for(let at=r.a;at<r.b;at+=3){
       vec.fromArray(r.orig,at-r.a).applyMatrix4(r.inv);
@@ -5531,6 +5712,13 @@ function makeDetails(T,scene,mesh,ids,types,indices){
  const embers=emberFlow(T,scene);
  for(const e of embers){const m=e.mesh.clone();e.twin=m;pass.add(m)}
  const api={
+  zenoStart:null,looking:false,
+  greetZeno(t){return api.cueZeno(t,false)},
+  lookAround(t){return api.cueZeno(t,true)},
+  cueZeno(t,looking){
+    if(!Number.isFinite(t)||(api.zenoStart!==null&&t-api.zenoStart<(api.looking?3:6)))return false;
+    api.zenoStart=t;api.looking=looking;return true
+  },
   pass,active:true,dance:1,pick:.44,spin:0,travel:0,scanStart:null,disc:false,previous:null,
   assets(land,night,day,prints){api.films=[night,day];time.vista.value=land;time.film.value=night;time.prints.value=prints},
   setTV(d){time.film.value=api.films[d]},
@@ -5555,6 +5743,7 @@ function makeDetails(T,scene,mesh,ids,types,indices){
      api.travel=.846*(smooth(dt/2.35)-smooth((dt-3.07)/2.35));
      if(dt>5.44){api.scanStart=null;api.travel=0;api.ended=true}
     }
+    if(api.zenoStart!==null&&t-api.zenoStart>=(api.looking?3:6)){api.zenoStart=null;api.looking=false}
     if(api.motion||api.ended)scene.userData.pose(t,api.dance,api.pick)
    }
    if(api.warm&&!paused)for(let e of embers)e.frame(t);
