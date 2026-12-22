@@ -841,13 +841,17 @@ function positionPins(){
  if(pins.hidden)return;
  const nextRoom=pinRoom!==room;
  if(nextRoom){pins.replaceChildren();pinNodes.clear();pinRoom=room}
- const used=[],p=new T.Vector3(),gap=w<610?38:35;
+ const used=[],p=new T.Vector3(),compactStudy=room==='study'&&w<375,gap=compactStudy?32:w<610?38:35;
  for(const key of pinSets[room]||[]){
   const vehicle=key.startsWith('bike-')?key.slice(5):'';
   const lamp=key.startsWith('light-')?scene.userData.fixtures[key.slice(6)]:null;
   const point=vehicle?bikes[vehicle][1]:lamp?lamp.spots[Math.floor(lamp.spots.length/2)]:anchors[key];
   if(!point)continue;
-  p.fromArray(point).project(cam);
+  p.fromArray(point);
+  // Place the pin on the centre of each framed article in the overview.
+  // This leaves the screen below the frames independently tappable.
+  if(room==='study'&&w<530&&key.startsWith('paper'))p.y=8.21;
+  p.project(cam);
   const x=(p.x+1)*w/2-(key==='zeno'&&w<620?8:0),y=(1-p.y)*h/2-(vehicle?(room==='bikes'?27:16):0);
   let b=pinNodes.get(key);
   const covered=x<16||x>w-16||y<16||y>h-16||p.z< -1||p.z>1||
@@ -873,6 +877,7 @@ function positionPins(){
   if(vehicle)pressed(b,media.vehicleLights[vehicle]);
   if(lamp)pressed(b,day?lamp.day:lamp.night);
   if(key==='music')pressed(b,spinning);
+  b.style.width=b.style.height=compactStudy?'32px':'';
   b.style.left=x+'px';b.style.top=y+'px';
   b.dataset.side=x<105?'left':x>w-105?'right':'center';
   if(y<60)b.dataset.below='';else delete b.dataset.below
