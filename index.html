@@ -533,6 +533,16 @@ body:not(.preview),body.preview[data-poster="house"],#loader,.day #loader{
 }
 #about p a{white-space:nowrap}
 .profile-overlay{pointer-events:none;position:absolute;z-index:1;transform-origin:0 0}body:not(.preview) .profile-overlay{display:none}
+#season-panel:not([hidden]){display:grid;gap:3px;position:absolute;z-index:4;left:var(--pad);bottom:calc(100% + 10px);pointer-events:auto;padding:8px;min-width:204px;max-height:60dvh;overflow:auto;border-radius:18px;background:var(--panel);color:var(--fg);border:1px solid var(--hair);box-shadow:0 16px 46px #0d0b0930,0 2px 5px #0d0b0912}
+#season-panel button{display:flex;gap:12px;align-items:center;text-align:left;border-radius:11px;padding:0 14px;min-height:44px;font-size:14px}
+#season-panel button svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
+#season-panel [aria-pressed=true]{color:var(--gold);background:var(--hair)}
+#season-panel [aria-pressed=true]:after{content:"";width:5px;height:10px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg);margin-left:auto}
+#holiday{position:relative}
+#holiday:after{content:"";position:absolute;right:9%;top:26%;width:.25em;height:.25em;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(-45deg);opacity:.75}
+#holiday[aria-expanded=true]{background:var(--hair)}
+@media(prefers-reduced-motion:no-preference){#season-panel:not([hidden]){animation:lift-in .18s ease-out}}
+
 </style></head>
 <body class="preview">
 <header><h1><button id="home" aria-label="Yuhao Wei, home"><strong>Yuhao</strong><span>&nbsp;Wei</span></button></h1>
@@ -559,7 +569,7 @@ body:not(.preview),body.preview[data-poster="house"],#loader,.day #loader{
 <footer>
 <div class="bar">
 <button class="ico" id="back" aria-label="Back" hidden></button>
-<button class="ico" id="holiday" aria-label="Christmas decorations"></button>
+<button class="ico" id="holiday" aria-label="Decorations" aria-expanded="false" aria-controls="season-panel"></button>
 <button class="ico" id="motion" aria-label="Pause" hidden></button>
 <button class="ico" id="music" aria-label="Play Last Ferry" aria-pressed="false"></button>
 <button class="ico" id="tv" aria-label="Open About me" hidden></button>
@@ -576,7 +586,7 @@ body:not(.preview),body.preview[data-poster="house"],#loader,.day #loader{
 <a id="show-all" href="#publications" data-page="pubs" hidden>All publications (<span data-total>8</span>)</a>
 <div id="lights" role="group" aria-label="Lights" hidden></div>
 <div id="menu" role="group" aria-label="Views" hidden></div>
-</footer>
+<div id="season-panel" role="group" aria-label="Decorations" hidden></div></footer>
 <dialog id="sheet" aria-labelledby="title"><div class="cardtop"><h2 id="title"></h2><a id="all-papers" href="#publications" data-page="pubs" hidden>All publications</a><a id="download" href="assets/Yuhao_Wei_CV.pdf" download="Yuhao_Wei_CV.pdf" hidden>Download PDF</a><a id="sourceLink" target="_blank" rel="noopener noreferrer" hidden>Article ↗</a><a id="articleLink" target="_blank" rel="noopener noreferrer" hidden>PDF ↗</a><button class="ico" id="close" aria-label="Close"></button></div>
 <section id="about" hidden>
  <img id="portrait" width="800" height="800" decoding="async" loading="lazy" src="assets/yuhao-wei.png" alt="Yuhao Wei">
@@ -604,4 +614,4 @@ body:not(.preview),body.preview[data-poster="house"],#loader,.day #loader{
 <noscript><style>#loader,#still{display:none!important}body{display:block;overflow:auto;padding:6vw;max-width:880px;margin:auto}header,footer,#jump{display:none!important}main{height:min(40vw,440px)}#still{transform:none}noscript a{color:var(--gold);text-decoration:underline}noscript li{margin:16px 0}</style><h2>Yuhao Wei</h2>  <p>I’m a PhD student in the School of Computer Science at the University of Sydney and a member of the Physical AI and Robotics (<a href="https://aus.bot/" target="_blank" rel="noopener noreferrer">PAIR</a>) Lab and the Biomedical Data Analysis and Visualisation (<a href="https://bdavsydney.github.io/" target="_blank" rel="noopener noreferrer">BDAV</a>) Lab.</p>
   <p>I’m supervised by <a href="https://www.weimingzhi.com/" target="_blank" rel="noopener noreferrer">Dr. Weiming (William) Zhi</a> and <a href="https://profiles.sydney.edu.au/jinman.kim" target="_blank" rel="noopener noreferrer">Professor Jinman Kim</a>.</p>
   <p>My research lies at the intersection of computer vision, medical imaging, robotics and embodied AI.</p>
-<a href="mailto:yuhao.wei@sydney.edu.au">yuhao.wei@sydney.edu.au</a> · <a href="assets/Yuhao_Wei_CV.pdf" download="Yuhao_Wei_CV.pdf">CV</a><h3>Publications</h3><ul><li><a href="https://arxiv.org/abs/2612.16912">CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</a> · arXiv preprint · Under review · 2026</li><li><a href="https://arxiv.org/abs/2610.28985">MedBOE: Optimization-Based Estimation of Complete Patient Body Models from Whole-Body Medical Imaging</a> · arXiv preprint · Under review · 2026</li><li>Pretraining Proprioceptive Contact Priors for Reuse Across Controllers · Under review · 2026</li><li>DIRay: Depth-Aware Implicit Reconstruction of 3D Bone Surfaces from a Single X-ray · Under review · 2026</li><li>AnatoPET: Anatomical Association for Grounding and Verifying Structured Findings in PET/CT · Under review · 2026</li><li>BCPose: Biomechanically constrained monocular human mesh recovery for in-bed patient posture monitoring · Under review · 2026</li><li><a href="https://doi.org/10.1038/s41598-025-01805-6">Mechanisms of temperature effects on the tensile properties and dislocation behavior of Mg-Zn-Ca alloys</a> · Scientific Reports · 2025</li><li><a href="https://doi.org/10.3390/en15176313">An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors</a> · Energies · 2022</li></ul></noscript><script src="assets/studio39.js"></script></body></html>
+<a href="mailto:yuhao.wei@sydney.edu.au">yuhao.wei@sydney.edu.au</a> · <a href="assets/Yuhao_Wei_CV.pdf" download="Yuhao_Wei_CV.pdf">CV</a><h3>Publications</h3><ul><li><a href="https://arxiv.org/abs/2612.16912">CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</a> · arXiv preprint · Under review · 2026</li><li><a href="https://arxiv.org/abs/2610.28985">MedBOE: Optimization-Based Estimation of Complete Patient Body Models from Whole-Body Medical Imaging</a> · arXiv preprint · Under review · 2026</li><li>Pretraining Proprioceptive Contact Priors for Reuse Across Controllers · Under review · 2026</li><li>DIRay: Depth-Aware Implicit Reconstruction of 3D Bone Surfaces from a Single X-ray · Under review · 2026</li><li>AnatoPET: Anatomical Association for Grounding and Verifying Structured Findings in PET/CT · Under review · 2026</li><li>BCPose: Biomechanically constrained monocular human mesh recovery for in-bed patient posture monitoring · Under review · 2026</li><li><a href="https://doi.org/10.1038/s41598-025-01805-6">Mechanisms of temperature effects on the tensile properties and dislocation behavior of Mg-Zn-Ca alloys</a> · Scientific Reports · 2025</li><li><a href="https://doi.org/10.3390/en15176313">An Improved Sliding Mode Control Method to Increase the Speed Stability of Permanent Magnet Synchronous Motors</a> · Energies · 2022</li></ul></noscript><script src="assets/studio41.js"></script></body></html>
